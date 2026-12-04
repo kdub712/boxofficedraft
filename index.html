@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Box Office Draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Plan: a 1940s movie palace. Velvet curtain page, black marquee header with gold bulbs, ivory
+   programme sheet holding the app, perforated ticket-stub stat tiles, art-deco display type,
+   mono for every dollar figure. Layout: one column, tabs per league. */
+:root{
+  --bg:#fffaf0; --surface:#f6ecd3; --surface2:#e8d8ad; --ink:#210b11; --muted:#5b3a3f; --line:#c9b27a;
+  --accent:#8a1427; --accent-ink:#fff4d6; --gain:#1b6b38; --loss:#a8141f; --gold:#d9a521;
+  --display:'Limelight','Bodoni MT','Didot',Georgia,serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#2a0710 repeating-linear-gradient(90deg,rgba(0,0,0,.30) 0 3px,transparent 3px 52px,rgba(255,255,255,.04) 52px 54px,transparent 54px 104px);min-height:100vh;color-scheme:light;color:var(--ink);font:400 15px/1.5 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.01em;margin:0;text-wrap:balance;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:#140509;color:#f6ecd3;border-bottom:3px solid var(--gold)}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1130px;margin:0 auto;padding:14px 16px 10px}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{font-size:30px;text-transform:uppercase;letter-spacing:.06em;color:#f3c64a;text-shadow:0 0 14px rgba(243,198,74,.55)}
+.brand small{color:#d9c58f;font-size:13px;font-style:italic}
+.bulbs{height:20px;border-top:1px solid #4a3410;background:radial-gradient(circle,#fff6c4 0 2px,#f3c64a 3px,#9a6c0c 5.5px,transparent 6.5px) 0 50%/24px 20px repeat-x;animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{filter:brightness(1.35)}}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--muted)}
+.chip.demo{border-color:var(--gold);color:var(--ink)}
+.top .chip{background:#2a0710;border-color:#6b4a1c;color:#f6ecd3}.top .chip.demo{border-color:var(--gold)}
+main{max-width:1130px;margin:24px auto;padding:20px;background:var(--surface);border-radius:6px;box-shadow:0 0 0 3px var(--gold),0 0 0 7px #4a0d18,0 14px 40px rgba(0,0,0,.55)}
+@media (max-width:1140px){main{margin:24px 14px}}
+main.auth{max-width:520px;padding:8px;margin:12px auto}
+@media (max-width:560px){main.auth{margin:8px;padding:6px}}
+.stack{display:flex;flex-direction:column;gap:16px}
+.banner{border:1px solid var(--gold);border-radius:8px;padding:10px 14px;background:var(--surface);font-size:14px}
+.card{background:var(--bg);border:1px solid var(--line);border-top:4px double var(--accent);border-radius:4px;padding:16px}
+.card h2,.card h3{font-size:21px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:500;min-height:38px}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);border-color:var(--gold);color:var(--accent-ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{border-color:var(--loss);color:var(--loss)}
+.btn.small{padding:3px 10px;min-height:30px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;padding:0;color:var(--ink);cursor:pointer;text-decoration:underline;font-weight:500}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+label.f input,label.f select,label.f textarea,.in{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;color:var(--ink);font-size:15px;min-width:0}
+label.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+label.chk input{margin-top:4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.hint{font-size:13px;color:var(--muted)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.gain{color:var(--gain)} .loss{color:var(--loss)} .flat{color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--gold);border-radius:6px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;background:none;padding:7px 14px;cursor:pointer;font-weight:500;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.lhead{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lhead h2{font-size:28px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stat{position:relative;background:var(--bg);border:1px solid var(--gold);border-radius:4px;padding:10px 18px}
+.stat::before,.stat::after{content:'';position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--surface);border:1px solid var(--gold)}
+.stat::before{left:-8px;clip-path:inset(0 0 0 50%)}.stat::after{right:-8px;clip-path:inset(0 50% 0 0)}
+.stat b{display:block;font-family:var(--display);font-size:19px;overflow-wrap:anywhere;line-height:1.15;font-weight:400;padding-bottom:7px;margin-bottom:6px;border-bottom:2px dashed var(--line)}
+.stat b .mono{font-family:inherit;font-variant-numeric:tabular-nums}
+.stat b span{font-size:inherit;text-transform:none;letter-spacing:0}
+.stat b .gain{color:var(--gain)}.stat b .loss{color:var(--loss)}.stat b .flat{color:var(--muted)}
+.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tabs{display:flex;gap:6px;border-bottom:3px double var(--gold);overflow-x:auto;padding-top:2px}
+.tabs button{border:1px solid var(--line);border-bottom:0;background:var(--surface2);padding:10px 16px;cursor:pointer;font-weight:600;color:var(--ink);border-radius:6px 6px 0 0;white-space:nowrap}
+.tabs button[aria-current="page"]{background:var(--accent);border-color:var(--gold);color:#f3c64a;font-weight:700}
+.tw{overflow-x:auto;border:1px solid var(--gold);border-radius:4px;background:var(--bg)}
+table{border-collapse:collapse;width:100%}
+td.num,th.num{white-space:nowrap}
+@media (max-width:900px){td,th{padding-left:8px;padding-right:8px}th,th.num{font-size:11px;letter-spacing:.04em;white-space:normal}.mono{font-size:13px}.rank{width:30px;font-size:18px}}
+.subin .tw{overflow:visible;border-radius:4px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.08em;background:var(--accent);color:#f3c64a;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px dashed var(--line);vertical-align:middle}
+tr:last-child>td{border-bottom:0}
+th.num,td.num{text-align:right}
+tr.me td{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+tr.sub>td{background:var(--bg);padding:0}
+.subin{padding:12px 16px}
+table.st>thead>tr>th.num,table.st>tbody>tr>td.num{text-align:center}
+
+.booth{max-width:480px;margin:0 auto 6px}
+.booth-sign{background:#150608;border:2px solid var(--gold);border-bottom:0;border-radius:10px 10px 0 0;text-align:center;padding:14px 10px 12px;position:relative}
+.booth-sign span{font-family:var(--display);font-size:34px;letter-spacing:.18em;text-transform:uppercase;color:#ffe08a;text-shadow:0 0 10px #f3c64a,0 0 22px rgba(243,198,74,.55)}
+.booth-sign::before,.booth-sign::after{content:'';position:absolute;top:10px;bottom:10px;width:10px;background:radial-gradient(circle,#fff6c4 0 2px,#f3c64a 3px,#9a6c0c 5.5px,transparent 6.5px) 50% 0/10px 22px repeat-y}
+.booth-sign::before{left:10px}.booth-sign::after{right:10px}
+.booth-awning{height:34px;border-left:2px solid var(--gold);border-right:2px solid var(--gold);background:repeating-linear-gradient(90deg,var(--accent) 0 28px,#fff1cf 28px 56px);position:relative}
+.booth-awning::after{content:'';position:absolute;left:-2px;right:-2px;bottom:-13px;height:14px;background:radial-gradient(circle at 14px 0,var(--accent) 0 14px,transparent 14.5px) 0 0/56px 14px repeat-x,radial-gradient(circle at 42px 0,#fff1cf 0 14px,transparent 14.5px) 0 0/56px 14px repeat-x}
+.booth-body{background:linear-gradient(#3a0d16,#260a10);border:2px solid var(--gold);border-top:0;border-radius:0 0 10px 10px;padding:30px 18px 0}
+.booth-window{background:var(--surface);border:6px solid var(--gold);border-radius:120px 120px 6px 6px;box-shadow:inset 0 0 0 2px #7a560c,inset 0 8px 24px rgba(0,0,0,.25);padding:18px 18px 22px}
+.clerk{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-bottom:-6px}
+.clerk svg{display:block}
+.say{background:var(--bg);border:1px solid var(--gold);border-radius:12px 12px 12px 2px;padding:6px 12px;font-family:var(--display);font-size:13px;letter-spacing:.06em;margin-bottom:46px;color:var(--ink)}
+.tk-form{position:relative;background:var(--bg);border:1px solid var(--gold);border-radius:6px;padding:18px 20px 20px;box-shadow:0 4px 0 #b88b1c,0 8px 14px rgba(0,0,0,.28)}
+.tkf-n{position:absolute;top:44px;width:14px;height:14px;border-radius:50%;background:var(--surface);border:1px solid var(--gold)}
+.tkf-n.l{left:-8px;clip-path:inset(0 0 0 50%)}.tkf-n.r{right:-8px;clip-path:inset(0 50% 0 0)}
+.booth-counter{margin:22px -18px 0;background:linear-gradient(#e0b13a,#9a6c0c);border-top:2px solid #fff0b0;padding:12px 16px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#2a1803;font-weight:700;border-radius:0 0 8px 8px}
+.slot{display:block;width:62%;height:9px;border-radius:5px;background:#150608;box-shadow:inset 0 2px 3px #000,0 1px 0 #fff0b0}
+@media (max-width:480px){.booth-sign span{font-size:26px}.booth-window{border-radius:80px 80px 6px 6px;padding:14px 10px 18px}.booth-body{padding:24px 10px 0}.booth-counter{margin:18px -10px 0}.tk-form{padding:16px 14px 18px}}
+.acct{position:relative}
+.home-link{display:flex;align-items:center;gap:6px;background:transparent;border:0;color:#f6ecd3;font:inherit;font-weight:600;cursor:pointer;padding:6px 10px;border-radius:8px;min-height:38px;margin-right:4px}
+.home-link:hover{background:#3b0d18}.home-link span:first-child{font-size:18px;color:var(--gold)}
+@media (max-width:480px){.home-tx{display:none}}
+.acct-btn{display:flex;align-items:center;gap:8px;background:transparent;border:0;color:#f6ecd3;font:inherit;font-weight:600;cursor:pointer;padding:6px 8px;border-radius:8px;min-height:38px}
+.acct-btn:hover{background:#3b0d18}
+.tk{position:relative;display:inline-flex;align-items:stretch;background:var(--bg);border:1px solid var(--gold);border-radius:4px;max-width:100%}
+.tk::before{content:none}
+.tk-tp.a{left:19px}
+.tk-stub{flex:none;width:25px;display:flex;align-items:center;justify-content:center;border-right:2px dashed var(--line);background:var(--surface);border-radius:3px 0 0 3px}
+.tk{width:268px;height:80px;box-sizing:border-box}
+.tk-nm{flex:1;overflow:hidden}
+.tk-nm .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.25;padding:0}
+.tk-nm.sub .nm{-webkit-line-clamp:1}
+.tk-stub:not(.r) span{font-weight:700;font-size:8px}
+.tk-stub.r{width:32px;border-right:0;border-left:2px dashed var(--line);border-radius:0 3px 3px 0}
+.tk-stub.r span{font-size:11px;letter-spacing:.08em;font-weight:700}
+.tk-edge{position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--notch,var(--bg));border:1px solid var(--gold)}
+.tk-edge.l{left:-7px;clip-path:inset(0 0 0 50%)}.tk-edge.r{right:-7px;clip-path:inset(0 50% 0 0)}
+.tk-bt{position:absolute;bottom:-7px;width:12px;height:12px;border-radius:50%;background:var(--notch,var(--bg));border:1px solid var(--gold);clip-path:inset(0 0 50% 0)}
+.tk-bt.a{left:19px}.tk-bt.b{right:20px}.tk-tp{position:absolute;top:-7px;width:12px;height:12px;border-radius:50%;background:var(--notch,var(--bg));border:1px solid var(--gold);clip-path:inset(50% 0 0 0)}
+.tk-tp.b{right:20px}
+.tk-stub span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--display);font-size:7.5px;letter-spacing:.12em;padding:6px 0;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.tk-av{display:flex;align-items:center;padding:6px 8px 6px 8px}
+.tk-av .av{box-shadow:0 0 0 2px var(--gold)}
+.tk-nm{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:6px 12px 6px 0;min-width:0}
+.tk-nm .nm{text-align:left}
+tr.me{--notch:color-mix(in srgb,var(--accent) 9%,var(--bg))}
+.av{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;overflow:hidden;font-weight:700;color:#fff8e6;vertical-align:middle;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+img.av{display:inline-block}
+.avrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.acct-ico-old{width:20px;height:20px;border-radius:50%;background:var(--gold);color:#210b11;display:inline-flex;align-items:center;justify-content:center;font-size:9px}
+.acct-nm{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:50;min-width:240px;background:#fffaf0;color:var(--ink,#2a1a14);border:1px solid var(--gold);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:hidden}
+.acct-hd{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.acct-hd span{font-size:13px;color:var(--muted)}
+.acct-menu>button{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:12px 16px;font:inherit;color:inherit;cursor:pointer}
+.acct-menu>button:hover{background:var(--surface2)}
+.acct-sec{padding:8px 16px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--surface);border-bottom:1px solid var(--line)}
+.acct-menu{max-height:70vh;overflow-y:auto}
+.acct-note{padding:10px 16px;font-size:12px;color:var(--muted)}
+.rank{font-family:var(--display);font-size:22px;width:44px;color:var(--accent)}
+.team{display:flex;flex-direction:column;align-items:flex-start}
+.team .nm{font-weight:600}
+.badge{display:inline-block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.live{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.badge.up{border-color:var(--gold);background:var(--gold);color:#210b11}
+tr.tear td{animation:tear 1.4s ease-out}
+@keyframes tear{0%{background:var(--gold);transform:translateX(0)}30%{transform:translateX(6px)}100%{background:transparent;transform:none}}
+.mtitle{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.mlink{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--accent);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px;cursor:pointer;text-align:left}
+.mlink:hover{text-decoration-color:var(--accent)}
+.mv-h{font-family:var(--display);font-size:clamp(26px,5vw,38px);line-height:1.1;margin:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:0}
+.facts dt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.facts dd{margin:2px 0 0;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.chips li button{background:none;border:0;padding:0;font:inherit;cursor:pointer;color:var(--ink)}
+.chips li button:hover{color:var(--accent);text-decoration:underline}
+.chips li{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 12px;font-size:14px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:'IBM Plex Mono',monospace;font-size:11px;fill:var(--muted)}
+.rev{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rev li{border:1px solid var(--line);border-left:4px solid var(--gold);background:var(--bg);border-radius:4px;padding:10px 14px}
+.rev a{font-weight:600;color:var(--accent)}
+textarea.in{width:100%;min-height:90px;font:inherit}
+ul.plain{margin:0 0 14px;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.top .btn{background:#2a0710;color:#f6ecd3;border-color:#6b4a1c}.top .btn:hover{background:#3b0d18}
+.banner select{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 8px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.tools .in{min-width:200px}
+.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border:1px solid var(--gold);padding:10px 16px;border-radius:8px;max-width:90vw;z-index:9;font-size:14px}
+.toast.bad{background:var(--loss);color:#fff}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.lg{display:flex;flex-direction:column;gap:8px}
+.lgi{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lgi:last-child{border-bottom:0}
+@media (max-width:1130px){.hide-sm{display:none}}
+@media (max-width:640px){.tk{width:164px;height:60px}.tk-stub.r,.tk-tp.b,.tk-bt.b{display:none}.tk-stub{width:20px}.tk-stub span{font-size:7px;letter-spacing:.08em}.tk-tp.a,.tk-bt.a{left:14px}.rank{width:20px;font-size:16px}.tk-av .av{width:34px!important;height:34px!important;font-size:15px!important}.tk-av{padding:4px 6px}.tk-nm{padding-right:8px}.hide-xs{display:none}.mono{font-size:12px}td,th{padding-left:6px;padding-right:6px}.badge{font-size:10px;padding:1px 6px;letter-spacing:.03em}.btn,button.btn{white-space:nowrap}.brand h1{font-size:28px}.lhead h2{font-size:24px}.subin{padding:8px}td.act{white-space:normal;width:26%;font-size:12px}td.act .row{flex-direction:column!important;flex-wrap:wrap!important;align-items:stretch;gap:4px}td.act .hint{text-align:right}td.act input,td.act .in{width:100%;min-width:0;box-sizing:border-box}td.act .badge{white-space:normal;text-align:center;border-radius:10px;display:block;margin:2px 0}td.act .btn{display:block;width:100%;margin:2px 0;padding:6px 4px;font-size:13px}}
+</style>
+<header class="top">
+  <div class="top-row">
+    <div class="brand"><h1>Box Office Draft</h1><small>Admit one to every movie. Keep the gross.</small></div>
+    <div class="row" id="who"></div>
+  </div>
+  <div class="bulbs" aria-hidden="true"></div>
+</header>
+<main id="app"><div class="empty">Loading leagues…</div></main>
+<div id="toast-host" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- tiny helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked') el.checked = true;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat(Infinity)) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const MINUS = '−';
+function money(n) { const a = Math.round(Math.abs(n)); return '$' + a.toLocaleString('en-US'); }
+function short(n) { return (n < 0 ? MINUS : '') + money(n); } // full dollars everywhere
+function parseMoney(s) {
+  if (s == null) return NaN;
+  s = String(s).trim().toLowerCase().replace(/[$,\s]/g, '');
+  if (!s) return NaN;
+  const m = s.match(/^(\d*\.?\d+)([kmb])?$/);
+  if (!m) return NaN;
+  return Math.round(parseFloat(m[1]) * ({ k: 1e3, m: 1e6, b: 1e9 }[m[2]] || 1));
+}
+function netEl(n, big) {
+  const cls = n > 0 ? 'gain' : n < 0 ? 'loss' : 'flat';
+  const mark = n > 0 ? '▲ +' : n < 0 ? '▼ ' + MINUS : '';
+  return h('span', { class: 'mono ' + cls }, mark + (big ? short(Math.abs(n)) : money(n)));
+}
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function prettyDate(s) { if (!s) return 'TBD'; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+function slug(t, date) { return t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + (date ? '-' + date.slice(0, 4) : ''); }
+function pct(n) { return (n >= 0 ? '+' : MINUS) + Math.abs(n * 100).toFixed(0) + '%'; }
+
+/* ---------- state ---------- */
+const S = {
+  db: null, user: null, demo: false, uid: null, name: '', canEdit: false, canWrite: true,
+  profile: null, allProfiles: [], myMems: new Set(), myInvites: [], leagueInvites: [], names: {},
+  movieId: null, personId: null, genre: 'all', people: {}, leagues: [], movies: {}, loaded: { leagues: false, movies: false, profile: false }, slow: false,
+  view: 'home', adminTab: 'people', hits: [], leagueId: null, members: [], picks: [], closed: [], exits: new Set(), loans: [], prices: {}, leagueUnsubs: [],
+  tab: 'standings', metric: null, q: '', filter: 'open', sort: 'release',
+  open: {}, drafts: {}, busy: false, confirmDel: null, flash: null,
+  claude: { id: null, name: '', canEdit: false }, auth: { mode: 'login', err: '' }, authReady: false
+};
+const L = () => S.leagues.find(l => l.id === S.leagueId) || null;
+const myMember = () => S.members.find(m => m.uid === S.uid) || null;
+const metric = () => S.metric || (L() && L().defaultMetric) || 'combined';
+const METRICS = [['domestic', 'Domestic'], ['international', 'International'], ['combined', 'Combined']];
+
+/* roles: admin = anyone with Editor access to this page; commissioner and member come from a profile */
+const isAdmin = () => !!S.canEdit;
+const role = () => S.canEdit ? 'admin' : (S.profile && S.profile.role) || (S.uid ? 'member' : null);
+const isComm = (l, uid) => !!(l && uid && (l.ownerId === uid || (l.commissioners || []).includes(uid)));
+const ROLE_LABEL = { admin: 'Admin', commissioner: 'Commissioner', member: 'Member' };
+const canCreate = () => !!(S.uid && S.canWrite);
+const canManage = l => !!(l && S.uid && (isAdmin() || isComm(l, S.uid)));
+const canSee = l => !!l && (isAdmin() || l.visibility !== 'private' || S.myMems.has(l.id) || isComm(l, S.uid) || S.myInvites.some(i => i.leagueId === l.id));
+const profName = uid => { const p = S.allProfiles.find(x => x.id === uid); return (p && p.name) || ''; };
+const nameOf = uid => profName(uid) || S.names[uid] || (uid === S.uid ? S.name : '') || '';
+
+function gross(m, which) {
+  const d = +m.domestic || 0, i = +m.international || 0;
+  return which === 'domestic' ? d : which === 'international' ? i : d + i;
+}
+function isReleased(m) { return !!m.releaseDate && m.releaseDate <= todayStr(); }
+function status(m) {
+  if (!isReleased(m)) return ['Upcoming', 'up'];
+  const days = (new Date(todayStr()) - new Date(m.releaseDate)) / 864e5;
+  return days <= SETTLE_DAYS ? ['In theaters', 'live'] : ['Released', ''];
+}
+function priceOf(mid) {
+  const o = S.prices[mid];
+  if (o && o.budget > 0) return o.budget;
+  const m = S.movies[mid];
+  return m && m.budget > 0 ? m.budget : null;
+}
+
+const SETTLE_DAYS = 90;
+function addDays(str, n) { const [y, m, d] = str.split('-').map(Number); const t = new Date(y, m - 1, d + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+const settleDate = m => m.releaseDate ? addDays(m.releaseDate, SETTLE_DAYS) : null;
+const isSettled = m => !!m.releaseDate && todayStr() >= settleDate(m);
+const sideOf = p => p && p.side === 'short' ? 'short' : 'long';
+function leagueState(l) { const t = todayStr(); if (l && l.startDate && t < l.startDate) return 'before'; if (l && l.endDate && t > l.endDate) return 'ended'; return 'live'; }
+function leagueSpan(l) {
+  if (!l.startDate && !l.endDate) return 'Open-ended league';
+  const st = leagueState(l);
+  const span = (l.startDate ? prettyDate(l.startDate) : 'Any time') + ' to ' + (l.endDate ? prettyDate(l.endDate) : 'no end date');
+  return st === 'before' ? 'Starts ' + prettyDate(l.startDate) + ' · ' + span : st === 'ended' ? 'Final · ' + span : 'Runs ' + span;
+}
+/* After a league ends, open positions are marked at the last reading on or before its end date. */
+function markGross(m, which) {
+  const l = L();
+  if (l && l.endDate && todayStr() > l.endDate && m.grossAsOf && m.grossAsOf > l.endDate) {
+    const pts = histSeries(m, which).filter(x => x.d <= l.endDate);
+    return pts.length ? pts[pts.length - 1].v : 0;
+  }
+  return gross(m, which);
+}
+function ownerOfMovie(mid) { return S.picks.find(p => p.movieId === mid && sideOf(p) === 'long') || null; }
+const myPick = mid => S.picks.find(p => p.movieId === mid && p.uid === S.uid) || null;
+const myExit = mid => S.exits.has(mid + '~' + S.uid);
+function teamName(uid) { const m = S.members.find(x => x.uid === uid); return m ? m.team : 'Unknown team'; }
+const netOf = (side, price, g) => side === 'short' ? price - g : g - price;
+
+function evalPick(p) {
+  const l = L(), m = S.movies[p.movieId] || { title: p.movieId }, side = sideOf(p);
+  const released = isReleased(m), g = markGross(m, metric()), gC = markGross(m, 'combined');
+  const noData = released && m.grossAsOf == null;
+  const counts = side === 'short' ? (released && !noData) : (released || !!(l && l.countUnreleased));
+  return { p, m, side, released, g, counts, noData, settled: isSettled(m),
+    net: counts ? netOf(side, p.price, g) : 0, netC: counts ? netOf(side, p.price, gC) : 0 };
+}
+function evalClosed(c) {
+  const m = S.movies[c.movieId] || { title: c.movieId }, w = metric();
+  const g = w === 'domestic' ? c.domestic : w === 'international' ? c.international : (c.domestic || 0) + (c.international || 0);
+  return { c, m, side: sideOf(c), g, net: netOf(sideOf(c), c.price, g) };
+}
+/* Funding deals: the lender takes a share of the borrower's profit on movies bought after the deal started,
+   until principal plus the agreed percentage is repaid. Deals always use combined gross. */
+const loanTotal = ln => ln.amount * (1 + ln.pct);
+const loanLeft = ln => Math.max(0, loanTotal(ln) - (ln.repaid || 0));
+function pendingShare(ln, items) {
+  const profit = items.filter(x => x.counts && x.p.at > (ln.activeAt || 0) && x.netC > 0).reduce((a, x) => a + x.netC, 0);
+  return Math.min(loanLeft(ln), ln.pct * profit);
+}
+function playerFin(uid) {
+  const l = L();
+  const items = S.picks.filter(p => p.uid === uid).map(evalPick);
+  const closed = S.closed.filter(c => c.uid === uid).map(evalClosed);
+  const spent = items.reduce((a, x) => a + x.p.price, 0);
+  const counted = items.filter(x => x.counts);
+  let cash = l.startingBudget - spent + S.closed.filter(c => c.uid === uid).reduce((a, c) => a + (c.netC || 0), 0);
+  let adj = 0;
+  for (const ln of S.loans) {
+    if (ln.status !== 'active') continue;
+    if (ln.to === uid) { cash += ln.amount - (ln.repaid || 0); adj -= ((ln.repaid || 0) + pendingShare(ln, items)) * ln.pct / (1 + ln.pct); }
+    if (ln.from === uid) {
+      cash += -ln.amount + (ln.repaid || 0);
+      const theirs = S.picks.filter(p => p.uid === ln.to).map(evalPick);
+      adj += ((ln.repaid || 0) + pendingShare(ln, theirs)) * ln.pct / (1 + ln.pct);
+    }
+  }
+  const net = counted.reduce((a, x) => a + x.net, 0) + closed.reduce((a, x) => a + x.net, 0) + adj;
+  const base = counted.reduce((a, x) => a + x.p.price, 0) + closed.reduce((a, x) => a + x.c.price, 0);
+  return { items, closed, spent, cash, net, roi: base ? net / base : null,
+    gross: counted.reduce((a, x) => a + x.g, 0) + closed.reduce((a, x) => a + x.g, 0), missing: items.some(x => x.noData) };
+}
+const cashOf = uid => playerFin(uid).cash;
+function standings() {
+  const l = L(); if (!l) return [];
+  const rows = S.members.map(mem => ({ uid: mem.uid, team: mem.team, ...playerFin(mem.uid) }));
+  rows.sort((a, b) => b.net - a.net || a.team.localeCompare(b.team));
+  return rows;
+}
+
+/* ---------- feedback ---------- */
+let toastTimer;
+function toast(msg, bad) {
+  const host = $('#toast-host'); host.replaceChildren(h('div', { class: 'toast' + (bad ? ' bad' : '') }, msg));
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => host.replaceChildren(), 4500);
+}
+function errText(e) {
+  const c = e && e.code;
+  if (c === 'invalid_argument') return 'The shared data refused that change. You may not have permission for it.';
+  if (c === 'quota_exceeded') return 'The shared database is full.';
+  if (c === 'resource_exhausted') return 'Too many requests at once. Wait a moment and try again.';
+  return (e && e.message) || 'Something went wrong. Try again.';
+}
+
+/* ---------- draft-safe form fields (survive live re-renders) ---------- */
+function field(id, props) {
+  const el = h('input', { id, ...props });
+  if (id in S.drafts) el.value = S.drafts[id];
+  el.addEventListener('input', () => { S.drafts[id] = el.value; });
+  return el;
+}
+function dval(id, fallback) { return id in S.drafts ? S.drafts[id] : fallback; }
+function select(id, opts, fallback, onchange) {
+  const cur = dval(id, fallback);
+  const el = h('select', { id }, opts.map(([v, t]) => h('option', { value: v }, t)));
+  el.value = cur;
+  el.addEventListener('change', () => { S.drafts[id] = el.value; if (onchange) onchange(el.value); });
+  return el;
+}
+function check(id, label, fallback) {
+  const cur = id in S.drafts ? S.drafts[id] : fallback;
+  const el = h('input', { type: 'checkbox', id }); el.checked = !!cur;
+  el.addEventListener('change', () => { S.drafts[id] = el.checked; });
+  return h('label', { class: 'chk', for: id }, el, h('span', null, label));
+}
+function clearDrafts(prefix) { for (const k of Object.keys(S.drafts)) if (k.startsWith(prefix)) delete S.drafts[k]; }
+
+/* ---------- names (profiles resolve per viewer, so ids are stored and names looked up) ---------- */
+async function resolveNames(ids) {
+  if (S.demo || !S.user || !S.user.profiles) return;
+  const need = [...new Set(ids)].filter(i => i && !(i in S.names) && !profName(i) && !/^(a_|kyle-test)/.test(i));
+  if (!need.length) return;
+  try { const ps = await S.user.profiles(need); need.forEach(i => { S.names[i] = (ps && ps[i] && ps[i].name) || ''; }); render(); } catch (e) { }
+}
+let searchTimer;
+function inviteInput(v) {
+  clearTimeout(searchTimer);
+  if (v.trim().length < 2) { S.hits = []; render(); return; }
+  searchTimer = setTimeout(async () => {
+    let out = [];
+    try {
+      const q = v.trim().toLowerCase();
+      out = S.allProfiles.filter(p => p.name && p.name.toLowerCase().includes(q)).map(p => ({ id: p.id, name: p.name }));
+      if (S.demo) out = out.concat(DEMO_PEOPLE.filter(p => p.name.toLowerCase().includes(q)));
+    } catch (e) { }
+    out.forEach(x => { S.names[x.id] = x.name; });
+    S.hits = out; render();
+  }, 250);
+}
+
+/* ---------- actions ---------- */
+async function guard(fn) {
+  if (S.busy) return; S.busy = true;
+  try { await fn(); } catch (e) { toast(errText(e), true); } finally { S.busy = false; render(); }
+}
+const pickDoc = (mid, uid, side) => 'leagues/' + S.leagueId + '/picks/' + (side === 'short' ? mid + '~' + uid + '~s' : (L().exclusive === false ? mid + '~' + uid : mid));
+const lbase = () => 'leagues/' + S.leagueId;
+const memKey = (uid, lid) => uid + '~' + lid;
+
+async function wipeLeague(id) {
+  const base = 'leagues/' + id;
+  for (const sub of ['members', 'picks', 'prices', 'closed', 'exits', 'loans']) {
+    const sn = await S.db.collection(base + '/' + sub).get();
+    for (const d of sn.docs) await S.db.doc(base + '/' + sub + '/' + d.id).delete();
+  }
+  for (const col of ['memberships', 'invites']) {
+    const sn = await S.db.collection(col).where('leagueId', '==', id).get();
+    for (const d of sn.docs) await S.db.doc(col + '/' + d.id).delete();
+  }
+  await S.db.doc(base).delete();
+}
+async function joinLeague(lid, team) {
+  const l = S.leagues.find(x => x.id === lid);
+  const invited = S.myInvites.some(i => i.leagueId === lid);
+  if (l.visibility === 'private' && !invited && !canManage(l)) throw { message: 'This league is private. You need an invitation from its commissioner.' };
+  if (l.maxMembers > 0) { const sn = await S.db.collection('leagues/' + lid + '/members').get(); if (sn.size >= l.maxMembers) throw { message: 'This league is full (' + l.maxMembers + ' players).' }; }
+  await S.db.doc('leagues/' + lid + '/members/' + S.uid).set({ team, joinedAt: Date.now() });
+  await S.db.doc('memberships/' + memKey(S.uid, lid)).set({ uid: S.uid, leagueId: lid });
+  if (invited) await S.db.doc('invites/' + memKey(S.uid, lid)).delete();
+}
+
+/* ---------- app accounts (username + password, checked in the page) ---------- */
+const te = new TextEncoder();
+const toHex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const newSalt = () => toHex(crypto.getRandomValues(new Uint8Array(16)));
+async function hashPw(pw, saltHex) {
+  const key = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const salt = Uint8Array.from(saltHex.match(/../g).map(h => parseInt(h, 16)));
+  return toHex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, key, 256));
+}
+const userKey = u => String(u || '').trim().toLowerCase();
+const validUser = u => /^[a-z0-9._-]{3,24}$/.test(u);
+function saveSession(u, h) { try { localStorage.setItem('bod-session', JSON.stringify({ u, h })); } catch (e) { } }
+function clearSession() { try { localStorage.removeItem('bod-session'); } catch (e) { } }
+function startSession(acct) {
+  S.real = null; S.acct = acct.id;
+  S.uid = acct.uid; S.name = acct.name || acct.id;
+  S.canEdit = !!(S.claude.canEdit && S.claude.id && acct.uid === S.claude.id);
+  S.profile = null; S.loaded.profile = false; S.myMems = new Set(); S.myInvites = [];
+  S.view = 'home'; S.movieId = null; S.personId = null; S.menuOpen = false; S.auth.err = '';
+  listenMe();
+}
+async function restoreSession() {
+  let ss = null; try { ss = JSON.parse(localStorage.getItem('bod-session') || 'null'); } catch (e) { }
+  if (ss && ss.u && ss.h) {
+    try { const sn = await S.db.doc('accounts/' + ss.u).get(); if (sn.exists && sn.data().hash === ss.h) startSession({ ...sn.data(), id: ss.u }); else clearSession(); } catch (e) { }
+  }
+}
+function authView() {
+  const signup = S.auth.mode === 'signup', c = S.claude;
+  const linkable = signup && c.id && !S.claudeLinked && (c.canEdit || S.leagues.some(l => l.ownerId === c.id) || S.allProfiles.some(p => p.id === c.id));
+  const tabBtn = (m, t) => h('button', { class: 'btn' + (S.auth.mode === m ? ' primary' : ''), onclick: () => { S.auth = { mode: m, err: '' }; render(); } }, t);
+  const svg = (tag, attrs, ...kids) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); kids.forEach(c => e.append(c)); return e; };
+  const clerk = svg('svg', { viewBox: '0 0 120 96', width: '120', height: '96', 'aria-hidden': 'true' },
+    svg('path', { d: 'M14 96c2-22 20-30 46-30s44 8 46 30z', fill: '#2a0d14' }),
+    svg('path', { d: 'M44 70l16 14 16-14-6-6H50z', fill: '#fff4d6' }),
+    svg('path', { d: 'M52 76l8 6 8-6-4-4h-8z', fill: '#8a1427' }),
+    svg('circle', { cx: '60', cy: '40', r: '19', fill: '#e8c19a' }),
+    svg('path', { d: 'M38 34c0-16 10-24 22-24s22 8 22 24c-8-6-14-8-22-8s-14 2-22 8z', fill: '#8a1427' }),
+    svg('rect', { x: '36', y: '30', width: '48', height: '5', rx: '2', fill: '#d9a521' }),
+    svg('circle', { cx: '53', cy: '42', r: '2', fill: '#210b11' }), svg('circle', { cx: '67', cy: '42', r: '2', fill: '#210b11' }),
+    svg('path', { d: 'M53 50q7 5 14 0', stroke: '#210b11', 'stroke-width': '2', fill: 'none', 'stroke-linecap': 'round' }),
+    svg('path', { d: 'M48 60h24', stroke: '#d9a521', 'stroke-width': '2' }));
+  return h('div', { class: 'booth' },
+    h('div', { class: 'booth-sign' }, h('span', null, 'Tickets')),
+    h('div', { class: 'booth-awning', 'aria-hidden': 'true' }),
+    h('div', { class: 'booth-body' },
+      h('div', { class: 'booth-window' },
+        h('div', { class: 'clerk' }, clerk, h('div', { class: 'say' }, signup ? 'Name for the guest list?' : 'Ticket, please.')),
+        h('div', { class: 'tk-form stack' },
+          h('i', { class: 'tkf-n l' }), h('i', { class: 'tkf-n r' }),
+          h('div', { class: 'row', style: 'justify-content:center' }, tabBtn('login', 'Log in'), tabBtn('signup', 'Sign up')),
+          signup ? h('label', { class: 'f', for: 'au-name' }, 'Display name', field('au-name', { autocomplete: 'name', placeholder: 'How you appear to other players' })) : null,
+          h('label', { class: 'f', for: 'au-user' }, 'Username', field('au-user', { autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', placeholder: signup ? '3–24 letters, numbers . _ -' : '' })),
+          h('label', { class: 'f', for: 'au-pw' }, 'Password', field('au-pw', { type: 'password', autocomplete: signup ? 'new-password' : 'current-password', placeholder: signup ? 'At least 6 characters' : '', onkeydown: e => { if (e.key === 'Enter') (signup ? act.signup : act.login)(); } })),
+          signup ? h('label', { class: 'f', for: 'au-pw2' }, 'Confirm password', field('au-pw2', { type: 'password', autocomplete: 'new-password', onkeydown: e => { if (e.key === 'Enter') act.signup(); } })) : null,
+          linkable ? check('au-link', 'Keep my existing leagues and admin access (links this account to the Claude profile you opened the page with)', false) : null,
+          S.auth.err ? h('p', { class: 'hint', role: 'alert', style: 'color:var(--loss);margin:0' }, S.auth.err) : null,
+          h('button', { class: 'btn primary', onclick: signup ? act.signup : act.login }, signup ? 'Create account' : 'Log in'))),
+      h('div', { class: 'booth-counter' }, h('span', { class: 'slot', 'aria-hidden': 'true' }), h('span', null, 'Admit one · Please have your ticket ready'))),
+    h('p', { class: 'hint', style: 'margin:14px 6px 0;text-align:center' }, 'Passwords are scrambled before they are saved, but this page has no private server, so use a password you do not use anywhere else.'));
+}
+
+/* ---------- avatars ---------- */
+const AV_COLORS = ['#8a1425', '#1f5f6b', '#6b4a1c', '#3b5d2b', '#5b3a7a', '#a0521d'];
+function avatarOf(uid) { const p = S.allProfiles.find(x => x.id === uid); return (p && p.avatar) || (uid === S.uid && S.profile && S.profile.avatar) || ''; }
+function avatar(uid, size, nm, sq) {
+  size = size || 28;
+  const src = avatarOf(uid);
+  if (src && /^data:image\/(jpeg|png|webp);base64,/.test(src)) return h('img', { class: 'av', src, alt: '', width: String(size), height: String(size), style: 'width:' + size + 'px;height:' + size + 'px' + (sq ? ';border-radius:4px' : '') });
+  const name = (nm || nameOf(uid) || '?').trim(), ch = (name[0] || '?').toUpperCase();
+  let n = 0; for (const c of String(uid)) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+  return h('span', { class: 'av', 'aria-hidden': 'true', style: (sq ? 'border-radius:4px;' : '') + 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.46) + 'px;background:' + AV_COLORS[n % AV_COLORS.length] }, ch);
+}
+function fileToAvatar(file) {
+  return new Promise((res, rej) => {
+    if (!file || !/^image\//.test(file.type)) return rej({ message: 'Choose an image file.' });
+    const fr = new FileReader();
+    fr.onerror = () => rej({ message: 'Could not read that file.' });
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = () => rej({ message: 'That image could not be opened.' });
+      im.onload = () => {
+        const n = 128, c = document.createElement('canvas'); c.width = c.height = n;
+        const m = Math.min(im.width, im.height), sx = (im.width - m) / 2, sy = (im.height - m) / 2;
+        const g = c.getContext('2d'); g.fillStyle = '#fffaf0'; g.fillRect(0, 0, n, n); g.drawImage(im, sx, sy, m, m, 0, 0, n, n);
+        res(c.toDataURL('image/jpeg', 0.85));
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+function accountView() {
+  const back = h('button', { class: 'btn small', onclick: () => { S.view = 'home'; render(); } }, '← Back');
+  if (!S.uid) return h('div', null);
+  if (!S.acct || S.real) return h('div', { class: 'stack' }, back, h('div', { class: 'card empty' }, S.real ? 'Switch back to your own account to change account settings.' : 'Log in with an account to change its settings.'));
+  const ac = S.acctDoc || {};
+  return h('div', { class: 'stack' }, back,
+    h('div', { class: 'card stack' }, h('h2', null, 'Account settings'),
+      h('div', { class: 'avrow' }, avatar(S.uid, 72, S.name),
+        h('div', { class: 'stack', style: 'gap:8px' },
+          h('div', { class: 'hint' }, 'Your picture shows next to your name in the menu and on the standings.'),
+          h('div', { class: 'row' },
+            h('label', { class: 'btn primary', for: 'as-file', style: 'cursor:pointer' }, 'Upload picture'),
+            h('input', { id: 'as-file', type: 'file', accept: 'image/*', style: 'position:absolute;left:-9999px', onchange: e => act.setAvatar(e.target.files && e.target.files[0]) }),
+            avatarOf(S.uid) ? h('button', { class: 'btn', onclick: act.clearAvatar }, 'Remove') : null)))),
+    h('div', { class: 'card stack' }, h('h3', null, 'Profile'),
+      h('label', { class: 'f', for: 'as-name' }, 'Display name', field('as-name', { value: ac.name || S.name || '', autocomplete: 'name' })),
+      h('label', { class: 'f', for: 'as-email' }, 'Email', field('as-email', { type: 'email', value: ac.email || '', autocomplete: 'email', placeholder: 'you@example.com' })),
+      h('p', { class: 'hint', style: 'margin:0' }, 'Your email is saved with your account. It is not shown to other players, but this page has no private server, so treat it as visible to people who can open the app’s data.'),
+      h('div', null, h('button', { class: 'btn primary', onclick: act.saveProfile }, 'Save profile'))),
+    h('div', { class: 'card stack' }, h('h3', null, 'Change password'),
+      h('label', { class: 'f', for: 'as-cur' }, 'Current password', field('as-cur', { type: 'password', autocomplete: 'current-password' })),
+      h('label', { class: 'f', for: 'as-new' }, 'New password', field('as-new', { type: 'password', autocomplete: 'new-password', placeholder: 'At least 6 characters' })),
+      h('label', { class: 'f', for: 'as-new2' }, 'Confirm new password', field('as-new2', { type: 'password', autocomplete: 'new-password' })),
+      h('div', null, h('button', { class: 'btn primary', onclick: act.changePassword }, 'Update password'))));
+}
+
+const act = {
+  login: () => guard(async () => {
+    const u = userKey(dval('au-user', '')), pw = dval('au-pw', '');
+    if (!u || !pw) { S.auth.err = 'Enter your username and password.'; return; }
+    const sn = await S.db.doc('accounts/' + u).get();
+    const bad = 'Wrong username or password.';
+    if (!sn.exists) { S.auth.err = bad; return; }
+    const a = sn.data(), h = await hashPw(pw, a.salt);
+    if (h !== a.hash) { S.auth.err = bad; return; }
+    saveSession(u, h); clearDrafts('au-'); startSession({ ...a, id: u });
+  }),
+  signup: () => guard(async () => {
+    const name = dval('au-name', '').trim(), u = userKey(dval('au-user', '')), pw = dval('au-pw', ''), pw2 = dval('au-pw2', '');
+    if (!name) { S.auth.err = 'Enter a display name.'; return; }
+    if (!validUser(u)) { S.auth.err = 'Usernames are 3–24 characters: letters, numbers, dot, dash or underscore.'; return; }
+    if (pw.length < 6) { S.auth.err = 'Use a password with at least 6 characters.'; return; }
+    if (pw !== pw2) { S.auth.err = 'The two passwords do not match.'; return; }
+    const ex = await S.db.doc('accounts/' + u).get();
+    if (ex.exists) { S.auth.err = 'That username is taken.'; return; }
+    const link = dval('au-link', false) === true && S.claude.id && !S.claudeLinked;
+    const uid = link ? S.claude.id : 'a_' + toHex(crypto.getRandomValues(new Uint8Array(8)));
+    const salt = newSalt(), hash = await hashPw(pw, salt);
+    await S.db.doc('accounts/' + u).set({ name, uid, salt, hash, createdAt: Date.now() });
+    const pe = S.allProfiles.find(p => p.id === uid);
+    if (pe) await S.db.doc('profiles/' + uid).set({ ...pe, id: undefined, name });
+    else if (link && S.claude.canEdit) await S.db.doc('profiles/' + uid).set({ role: 'commissioner', name, joinedAt: Date.now() });
+    else await S.db.doc('profiles/' + uid).set({ name, joinedAt: Date.now() });
+    if (link) S.claudeLinked = true;
+    saveSession(u, hash); clearDrafts('au-'); startSession({ name, uid, id: u });
+    toast('Welcome, ' + name + '.');
+  }),
+  logout: () => guard(async () => {
+    clearSession(); S.real = null; S.acct = null; S.uid = null; S.name = ''; S.canEdit = false; S.profile = null; S.myMems = new Set(); S.myInvites = [];
+    closeLeague(true); S.menuOpen = false; S.auth = { mode: 'login', err: '' }; listenMe();
+  }),
+  setAvatar: file => guard(async () => {
+    const url = await fileToAvatar(file);
+    await S.db.doc('profiles/' + S.uid).update({ avatar: url }); toast('Picture updated.');
+  }),
+  clearAvatar: () => guard(async () => { await S.db.doc('profiles/' + S.uid).update({ avatar: '' }); toast('Picture removed.'); }),
+  saveProfile: () => guard(async () => {
+    const name = dval('as-name', (S.acctDoc && S.acctDoc.name) || S.name).trim(), email = dval('as-email', (S.acctDoc && S.acctDoc.email) || '').trim();
+    if (!name) return toast('Enter a display name.', true);
+    if (email && !validEmail(email)) return toast('That email address does not look right.', true);
+    await S.db.doc('accounts/' + S.acct).update({ name, email });
+    await S.db.doc('profiles/' + S.uid).update({ name });
+    S.name = name; clearDrafts('as-name'); clearDrafts('as-email'); toast('Profile saved.');
+  }),
+  changePassword: () => guard(async () => {
+    const cur = dval('as-cur', ''), n1 = dval('as-new', ''), n2 = dval('as-new2', '');
+    const sn = await S.db.doc('accounts/' + S.acct).get(); if (!sn.exists) return toast('Account not found.', true);
+    const a = sn.data();
+    if (await hashPw(cur, a.salt) !== a.hash) return toast('Your current password is not right.', true);
+    if (n1.length < 6) return toast('Use a new password with at least 6 characters.', true);
+    if (n1 !== n2) return toast('The new passwords do not match.', true);
+    const salt = newSalt(), hash = await hashPw(n1, salt);
+    await S.db.doc('accounts/' + S.acct).update({ salt, hash });
+    saveSession(S.acct, hash); clearDrafts('as-'); toast('Password changed.');
+  }),
+  chooseRole: r => guard(async () => {
+    await S.db.doc('profiles/' + S.uid).set({ ...(S.profile || {}), role: r, name: S.name, joinedAt: (S.profile && S.profile.joinedAt) || Date.now() });
+    toast(r === 'commissioner' ? 'You are a commissioner. Create a league to get started.' : 'You are a member. Join a league or start your own.');
+  }),
+  setRole: (uid, r) => guard(async () => {
+    const ex = S.allProfiles.find(p => p.id === uid);
+    await S.db.doc('profiles/' + uid).set({ ...(ex || {}), id: undefined, role: r, joinedAt: (ex && ex.joinedAt) || Date.now() });
+    toast('Account type changed to ' + ROLE_LABEL[r] + '.');
+  }),
+  createLeague: () => guard(async () => {
+    if (!canCreate()) return toast('You have view-only access, so you cannot create leagues.', true);
+    const name = dval('nl-name', '').trim(), budget = parseMoney(dval('nl-budget', '500m'));
+    const team = dval('nl-team', S.name || '').trim() || S.name || 'Commissioner';
+    const max = parseInt(dval('nl-max', '0'), 10) || 0;
+    if (!name) return toast('Name the league first.', true);
+    if (!(budget > 0)) return toast('Enter a starting budget, such as 500m or 750,000,000.', true);
+    const startDate = dval('nl-start', todayStr()), endDate = dval('nl-end', '');
+    if (endDate && startDate && endDate < startDate) return toast('The end date must be after the start date.', true);
+    const ref = await S.db.collection('leagues').add({
+      name, ownerId: S.uid, commissioners: [], startingBudget: budget, defaultMetric: dval('nl-metric', 'combined'),
+      visibility: dval('nl-vis', 'public'), maxMembers: Math.max(0, max),
+      exclusive: dval('nl-excl', true) !== false, allowReleased: dval('nl-rel', true) !== false,
+      countUnreleased: dval('nl-unrel', 'zero') === 'loss', allowShorts: dval('nl-short', true) !== false, startDate, endDate, createdAt: Date.now()
+    });
+    await S.db.doc('leagues/' + ref.id + '/members/' + S.uid).set({ team, joinedAt: Date.now() });
+    await S.db.doc('memberships/' + memKey(S.uid, ref.id)).set({ uid: S.uid, leagueId: ref.id });
+    clearDrafts('nl-'); openLeague(ref.id, 'market'); toast('League created. You have ' + money(budget) + ' to spend.');
+  }),
+  join: () => guard(async () => {
+    const team = dval('jn-team', S.name || '').trim() || S.name || 'My team';
+    await joinLeague(S.leagueId, team); clearDrafts('jn-'); S.tab = 'market'; toast('Joined as ' + team + '.');
+  }),
+  accept: inv => guard(async () => {
+    const team = dval('ac-' + inv.leagueId, S.name || '').trim() || S.name || 'My team';
+    await joinLeague(inv.leagueId, team); clearDrafts('ac-'); openLeague(inv.leagueId, 'market'); toast('You joined ' + inv.leagueName + '.');
+  }),
+  decline: inv => guard(async () => { await S.db.doc('invites/' + memKey(S.uid, inv.leagueId)).delete(); toast('Invitation declined.'); }),
+  invite: hit => guard(async () => {
+    const l = L(); S.names[hit.id] = hit.name;
+    await S.db.doc('invites/' + memKey(hit.id, l.id)).set({ uid: hit.id, leagueId: l.id, leagueName: l.name, by: S.uid, at: Date.now() });
+    S.hits = S.hits.filter(x => x.id !== hit.id); toast('Invited ' + hit.name + '.');
+  }),
+  addPlayer: (uid, name) => guard(async () => {
+    const l = L(); if (!canManage(l)) return toast('Only the commissioner or an admin can add players.', true);
+    if (S.members.some(m => m.uid === uid)) return toast('Already in this league.', true);
+    if (l.maxMembers > 0 && S.members.length >= l.maxMembers) return toast('This league is full (' + l.maxMembers + ' players).', true);
+    const team = (name || nameOf(uid) || 'Player').trim();
+    await S.db.doc('leagues/' + l.id + '/members/' + uid).set({ team, joinedAt: Date.now(), addedBy: S.uid });
+    await S.db.doc('memberships/' + memKey(uid, l.id)).set({ uid, leagueId: l.id });
+    await S.db.doc('invites/' + memKey(uid, l.id)).delete().catch(() => { });
+    S.hits = S.hits.filter(x => x.id !== uid); toast('Added ' + team + ' with ' + money(l.startingBudget) + ' to spend.');
+  }),
+  actAs: (uid, name) => guard(async () => {
+    if (!(S.real || S.canEdit)) return;
+    if (!S.real) S.real = { uid: S.uid, name: S.name, canEdit: S.canEdit };
+    if (!S.allProfiles.some(p => p.id === uid)) await S.db.doc('profiles/' + uid).set({ role: 'member', joinedAt: Date.now(), testPlayer: true });
+    S.uid = uid; S.name = name || nameOf(uid) || 'Player'; S.canEdit = false; S.profile = null; S.loaded.profile = false;
+    S.myMems = new Set(); S.myInvites = []; S.menuOpen = false; S.movieId = null; S.personId = null; S.view = 'home';
+    if (S.leagueId) { S.tab = 'market'; }
+    listenMe(); toast('Now viewing as ' + S.name + '. Changes you make count as theirs.');
+  }),
+  actBack: () => guard(async () => {
+    if (!S.real) return;
+    S.uid = S.real.uid; S.name = S.real.name; S.canEdit = S.real.canEdit; S.real = null; S.profile = null; S.loaded.profile = false;
+    S.myMems = new Set(); S.myInvites = []; S.menuOpen = false; S.view = 'home'; listenMe(); toast('Back to your own account.');
+  }),
+  setCommissioner: (uid, on) => guard(async () => {
+    const l = L(); if (!canManage(l) || !uid || uid === l.ownerId) return;
+    const cur = l.commissioners || [], next = on ? [...new Set([...cur, uid])] : cur.filter(x => x !== uid);
+    await S.db.doc('leagues/' + l.id).update({ commissioners: next }); clearDrafts('cm-');
+    toast(on ? (nameOf(uid) || 'Player') + ' is now a commissioner.' : 'Commissioner removed.');
+  }),
+  uninvite: inv => guard(async () => { await S.db.doc('invites/' + inv.id).delete(); toast('Invitation cancelled.'); }),
+  removeMember: uid => guard(async () => {
+    if (S.confirmDel !== 'm' + uid) { S.confirmDel = 'm' + uid; return; }
+    for (const p of S.picks.filter(x => x.uid === uid)) await S.db.doc(pickDoc(p.movieId, uid)).delete();
+    await S.db.doc('leagues/' + S.leagueId + '/members/' + uid).delete();
+    await S.db.doc('memberships/' + memKey(uid, S.leagueId)).delete();
+    S.confirmDel = null; toast('Removed from the league. Their movies went back on sale.');
+  }),
+  rename: () => guard(async () => {
+    const team = dval('rn-team', '').trim(); if (!team) return;
+    await S.db.doc('leagues/' + S.leagueId + '/members/' + S.uid).update({ team }); clearDrafts('rn-'); toast('Team renamed.');
+  }),
+  buy: (mid, side) => guard(async () => {
+    side = side === 'short' ? 'short' : 'long';
+    const l = L(), m = S.movies[mid], price = priceOf(mid);
+    if (!myMember()) return toast('Join the league first.', true);
+    const st = leagueState(l);
+    if (st === 'before') return toast('This league starts ' + prettyDate(l.startDate) + '.', true);
+    if (st === 'ended') return toast('This league has ended.', true);
+    if (side === 'short' && l.allowShorts === false) return toast('Shorting is turned off in this league.', true);
+    if (!(price > 0)) return toast('This movie has no price yet.', true);
+    if (isReleased(m) && l.allowReleased === false) return toast('This league locks movies once they open.', true);
+    if (myPick(mid)) return toast('You already hold ' + m.title + '. A player cannot long and short the same movie.', true);
+    if (isReleased(m) && myExit(mid)) return toast('You sold ' + m.title + ' earlier, so you cannot buy it back once it is in theaters.', true);
+    const cash = cashOf(S.uid);
+    if (price > cash) return toast('Not enough cash. You have ' + short(cash) + '.', true);
+    const ref = S.db.doc(pickDoc(mid, S.uid, side));
+    const lease = await ref.acquire({ holder: S.uid, ttlMs: 3000 });
+    if (!lease.acquired) return toast('Someone is buying this movie right now. Try again in a moment.', true);
+    const cur = await ref.get();
+    if (cur.exists && cur.data().uid) return toast('That movie was just taken.', true);
+    await ref.set({ movieId: mid, uid: S.uid, price, at: Date.now(), side });
+    S.flash = mid; setTimeout(() => { S.flash = null; }, 1600);
+    toast(side === 'short' ? 'Short opened on ' + m.title + '. ' + money(price) + ' put up as collateral.' : 'Ticket torn for ' + m.title + ': ' + money(price) + '. Admit one.');
+  }),
+  sell: mid => guard(async () => {
+    const m = S.movies[mid], p = myPick(mid), l = L();
+    if (!p) return;
+    if (leagueState(l) !== 'live') return toast('Trading is closed in this league right now.', true);
+    if (isReleased(m)) return toast('This movie has opened. Use Cash out instead.', true);
+    await S.db.doc(pickDoc(mid, S.uid, sideOf(p))).delete();
+    await S.db.doc(lbase() + '/exits/' + mid + '~' + S.uid).set({ movieId: mid, uid: S.uid, at: Date.now() });
+    toast((sideOf(p) === 'short' ? 'Short covered on ' : 'Sold ') + m.title + '. Full price refunded. You cannot buy it back once it opens.');
+  }),
+  cashOut: mid => guard(async () => {
+    const l = L(), m = S.movies[mid], p = myPick(mid);
+    if (!p) return;
+    if (leagueState(l) !== 'live') return toast('Trading is closed in this league right now.', true);
+    if (!isReleased(m)) return toast('This movie has not opened yet. Use Sell to get your money back.', true);
+    const side = sideOf(p);
+    if (side === 'short' && !isSettled(m)) return toast('A short can be cashed out from ' + prettyDate(settleDate(m)) + ', 90 days after opening.', true);
+    if (m.grossAsOf == null) return toast('Box office is not loaded for this movie yet.', true);
+    const dom = +m.domestic || 0, intl = +m.international || 0, netC = netOf(side, p.price, dom + intl);
+    let shared = 0; const loanWrites = [];
+    for (const ln of S.loans) {
+      if (ln.status !== 'active' || ln.to !== S.uid || !(p.at > (ln.activeAt || 0)) || !(netC > 0)) continue;
+      const share = Math.min(loanLeft(ln), ln.pct * netC);
+      if (share > 0) { shared += share; loanWrites.push([ln, share]); }
+    }
+    await S.db.collection(lbase() + '/closed').add({ movieId: mid, uid: S.uid, side, price: p.price, at: p.at, closedAt: Date.now(), domestic: dom, international: intl, netC, shared });
+    await S.db.doc(pickDoc(mid, S.uid, side)).delete();
+    await S.db.doc(lbase() + '/exits/' + mid + '~' + S.uid).set({ movieId: mid, uid: S.uid, at: Date.now() });
+    for (const [ln, share] of loanWrites) await S.db.doc(lbase() + '/loans/' + ln.id).update({ repaid: (ln.repaid || 0) + share });
+    toast('Cashed out ' + m.title + ': net ' + short(netC) + (shared ? ' (' + money(shared) + ' went to your funding partners)' : '') + '.');
+  }),
+  requestLoan: () => guard(async () => {
+    const l = L(), from = dval('fd-who', ''), amt = parseMoney(dval('fd-amt', ''));
+    if (!myMember()) return toast('Join the league first.', true);
+    if (leagueState(l) === 'ended') return toast('This league has ended.', true);
+    if (!from || from === S.uid || !S.members.some(m => m.uid === from)) return toast('Pick a player to ask.', true);
+    if (!(amt > 0)) return toast('Enter an amount, such as 100m.', true);
+    await S.db.collection(lbase() + '/loans').add({ from, to: S.uid, amount: amt, pct: null, status: 'requested', at: Date.now(), repaid: 0 });
+    clearDrafts('fd-'); toast('Request sent to ' + teamName(from) + '.');
+  }),
+  offerLoan: id => guard(async () => {
+    const ln = S.loans.find(x => x.id === id); if (!ln || ln.from !== S.uid || ln.status !== 'requested') return;
+    const pc = parseFloat(dval('fd-pct-' + id, ''));
+    if (!(pc > 0 && pc <= 500)) return toast('Enter the percentage you want, such as 12.', true);
+    if (cashOf(S.uid) < ln.amount) return toast('You only have ' + short(cashOf(S.uid)) + ' in cash.', true);
+    await S.db.doc(lbase() + '/loans/' + id).update({ pct: pc / 100, status: 'offered' }); clearDrafts('fd-pct-' + id); toast('Offer sent.');
+  }),
+  acceptLoan: id => guard(async () => {
+    const ln = S.loans.find(x => x.id === id); if (!ln || ln.to !== S.uid || ln.status !== 'offered') return;
+    if (leagueState(L()) === 'ended') return toast('This league has ended.', true);
+    if (cashOf(ln.from) < ln.amount) return toast(teamName(ln.from) + ' no longer has enough cash for this.', true);
+    await S.db.doc(lbase() + '/loans/' + id).update({ status: 'active', activeAt: Date.now() });
+    toast('Deal done. ' + money(ln.amount) + ' added to your cash.');
+  }),
+  closeLoan: (id, status) => guard(async () => {
+    const ln = S.loans.find(x => x.id === id); if (!ln || !(ln.from === S.uid || ln.to === S.uid)) return;
+    if (!['requested', 'offered'].includes(ln.status)) return;
+    await S.db.doc(lbase() + '/loans/' + id).update({ status }); toast('Done.');
+  }),
+  setPrice: mid => guard(async () => {
+    const v = parseMoney(dval('lp-' + mid, ''));
+    if (!(v > 0)) return toast('Enter a price such as 120m.', true);
+    await S.db.doc('leagues/' + S.leagueId + '/prices/' + mid).set({ budget: v });
+    clearDrafts('lp-' + mid); toast('Price set for this league.');
+  }),
+  saveRules: () => guard(async () => {
+    const l = L(), budget = parseMoney(dval('lr-budget', ''));
+    const patch = {
+      name: dval('lr-name', l.name).trim() || l.name,
+      defaultMetric: dval('lr-metric', l.defaultMetric),
+      visibility: dval('lr-vis', l.visibility || 'public'),
+      maxMembers: Math.max(0, parseInt(dval('lr-max', String(l.maxMembers || 0)), 10) || 0),
+      countUnreleased: dval('lr-unrel', l.countUnreleased ? 'loss' : 'zero') === 'loss',
+      allowReleased: dval('lr-rel', l.allowReleased !== false) !== false,
+      allowShorts: dval('lr-short', l.allowShorts !== false) !== false,
+      startDate: dval('lr-start', l.startDate || ''), endDate: dval('lr-end', l.endDate || '')
+    };
+    if (patch.startDate && patch.endDate && patch.endDate < patch.startDate) return toast('The end date must be after the start date.', true);
+    if (budget > 0) patch.startingBudget = budget;
+    await S.db.doc('leagues/' + S.leagueId).update(patch); clearDrafts('lr-'); toast('League settings saved.');
+  }),
+  deleteLeague: id => guard(async () => {
+    if (S.confirmDel !== 'l' + id) { S.confirmDel = 'l' + id; return; }
+    await wipeLeague(id); S.confirmDel = null;
+    if (S.leagueId === id) closeLeague(); toast('League deleted.');
+  }),
+  saveMovie: mid => guard(async () => {
+    const m = S.movies[mid], patch = {};
+    const b = dval('am-' + mid + '-b', null), d = dval('am-' + mid + '-d', null), i = dval('am-' + mid + '-i', null), r = dval('am-' + mid + '-r', null);
+    if (b !== null) { const v = b.trim() === '' ? null : parseMoney(b); if (v !== null && !(v > 0)) return toast('Budget must be a dollar amount.', true); patch.budget = v; }
+    let boxChanged = false;
+    if (d !== null) { const v = d.trim() === '' ? 0 : parseMoney(d); if (isNaN(v)) return toast('Domestic gross must be a dollar amount.', true); patch.domestic = v; boxChanged = true; }
+    if (i !== null) { const v = i.trim() === '' ? 0 : parseMoney(i); if (isNaN(v)) return toast('International gross must be a dollar amount.', true); patch.international = v; boxChanged = true; }
+    if (r !== null && /^\d{4}-\d{2}-\d{2}$/.test(r)) patch.releaseDate = r;
+    if (boxChanged) patch.grossAsOf = todayStr();
+    if (!Object.keys(patch).length) return toast('Nothing to save for ' + m.title + '.');
+    await S.db.doc('movies/' + mid).update(patch); clearDrafts('am-' + mid); toast('Saved ' + m.title + '.');
+  }),
+  saveDetails: mid => guard(async () => {
+    const list = t => t.split(',').map(x => x.trim()).filter(Boolean);
+    const m = S.movies[mid], inf = m.info || {};
+    const info = { runtime: dval('md-run', inf.runtime || '').trim(), rating: dval('md-rate', inf.rating || '').trim(), director: dval('md-dir', inf.director || '').trim(),
+      genres: list(dval('md-gen', (inf.genres || []).join(', '))), cast: list(dval('md-cast', (inf.cast || []).join(', '))), synopsis: dval('md-syn', inf.synopsis || '').trim() };
+    const reviews = textToReviews(dval('md-rev', reviewsToText(m.reviews)));
+    await S.db.doc('movies/' + mid).update({ info, reviews }); clearDrafts('md-'); toast('Saved details for ' + m.title + '.');
+  }),
+  savePerson: name => guard(async () => {
+    const pid = personId(name), cur = S.people[pid] || {};
+    const known = linesToCredits(dval('pe-known', creditsToLines(cur.known))), upcoming = linesToCredits(dval('pe-up', creditsToLines(cur.upcoming)));
+    await S.db.doc('people/' + pid).set({ ...cur, name, known, upcoming, asOf: todayStr() }); clearDrafts('pe-'); toast('Saved credits for ' + name + '.');
+  }),
+  addMovie: () => guard(async () => {
+    const t = dval('ad-title', '').trim(), date = dval('ad-date', '').trim(), b = dval('ad-budget', '').trim();
+    if (!t || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('Add a title and a release date like 2027-03-12.', true);
+    const id = slug(t, date);
+    if (S.movies[id]) return toast('That movie is already in the catalog.', true);
+    await S.db.doc('movies/' + id).set({ title: t, releaseDate: date, budget: b ? parseMoney(b) : null, domestic: 0, international: 0, grossAsOf: null });
+    clearDrafts('ad-'); toast('Added ' + t + '.');
+  }),
+  bulk: () => guard(async () => {
+    const lines = dval('bk-text', '').split('\n').map(x => x.trim()).filter(Boolean);
+    if (!lines.length) return toast('Paste one movie per line first.', true);
+    let upd = 0, add = 0, bad = 0;
+    for (const line of lines) {
+      const c = (line.includes('\t') ? line.split('\t') : line.split(',')).map(x => x.trim());
+      const [title, date, bud, dom, intl] = c; if (!title) { bad++; continue; }
+      const found = Object.entries(S.movies).find(([, m]) => m.title.toLowerCase() === title.toLowerCase());
+      const patch = {};
+      if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) patch.releaseDate = date;
+      if (bud) { const v = parseMoney(bud); if (v > 0) patch.budget = v; }
+      if (dom) { const v = parseMoney(dom); if (!isNaN(v)) patch.domestic = v; }
+      if (intl) { const v = parseMoney(intl); if (!isNaN(v)) patch.international = v; }
+      if (('domestic' in patch) || ('international' in patch)) patch.grossAsOf = todayStr();
+      if (found) { if (Object.keys(patch).length) { await S.db.doc('movies/' + found[0]).update(patch); upd++; } }
+      else if (patch.releaseDate) { await S.db.doc('movies/' + slug(title, patch.releaseDate)).set({ title, budget: null, domestic: 0, international: 0, grossAsOf: null, ...patch }); add++; }
+      else bad++;
+    }
+    clearDrafts('bk-'); toast('Updated ' + upd + ', added ' + add + (bad ? ', skipped ' + bad : '') + '.', bad > 0 && upd + add === 0);
+  })
+};
+
+/* ---------- views ---------- */
+function metricToggle() {
+  return h('div', { class: 'row' }, h('span', { class: 'hint' }, 'Scoring view'),
+    h('div', { class: 'seg', role: 'group', 'aria-label': 'Scoring view' }, METRICS.map(([k, t]) =>
+      h('button', { type: 'button', 'aria-pressed': String(metric() === k), onclick: () => { S.metric = k; render(); } }, t))));
+}
+const visBadge = l => l.visibility === 'private' ? h('span', { class: 'badge' }, 'Private') : h('span', { class: 'badge' }, 'Public');
+
+function onboardingView() {
+  return h('div', { class: 'stack' },
+    h('div', { class: 'card' }, h('h2', null, 'Choose your account type'),
+      h('p', { class: 'hint' }, 'This sets what you can do on the site. A site admin can change it later.')),
+    h('div', { class: 'grid2' },
+      h('div', { class: 'card' }, h('h3', null, 'Commissioner'),
+        h('ul', { class: 'plain' }, h('li', null, 'Create leagues and set the starting budget'), h('li', null, 'Make a league public or private'), h('li', null, 'Invite people and remove players'), h('li', null, 'Set prices for movies with no confirmed budget'), h('li', null, 'Also play in your own league')),
+        h('button', { class: 'btn primary', onclick: () => act.chooseRole('commissioner') }, 'I run a league')),
+      h('div', { class: 'card' }, h('h3', null, 'Member'),
+        h('ul', { class: 'plain' }, h('li', null, 'Join public leagues or accept invitations'), h('li', null, 'Buy and sell movies within your league’s rules'), h('li', null, 'Track standings against other players')),
+        h('button', { class: 'btn primary', onclick: () => act.chooseRole('member') }, 'I want to play'))));
+}
+
+function leagueRow(l, actionLabel) {
+  return h('div', { class: 'lgi' },
+    h('div', null, h('div', { class: 'row', style: 'gap:8px' }, h('span', { class: 'mtitle' }, l.name), visBadge(l)),
+      h('div', { class: 'hint' }, 'Starting budget ' + money(l.startingBudget) + (l.maxMembers > 0 ? ' · up to ' + l.maxMembers + ' players' : '') + (nameOf(l.ownerId) ? ' · run by ' + nameOf(l.ownerId) : ''))),
+    h('button', { class: 'btn' + (actionLabel === 'Open' ? ' primary' : ''), onclick: () => openLeague(l.id) }, actionLabel));
+}
+
+function homeView() {
+  const vis = S.leagues.filter(canSee);
+  const mine = vis.filter(l => S.myMems.has(l.id) || isComm(l, S.uid));
+  const others = vis.filter(l => !mine.includes(l));
+  return h('div', { class: 'stack' },
+    S.myInvites.length ? h('div', { class: 'card' }, h('h2', null, 'Invitations'),
+      h('div', { class: 'lg' }, S.myInvites.map(inv => h('div', { class: 'lgi' },
+        h('div', null, h('div', { class: 'mtitle' }, inv.leagueName || 'A league'), h('div', { class: 'hint' }, 'Invited by ' + (nameOf(inv.by) || 'the commissioner'))),
+        h('div', { class: 'row' }, field('ac-' + inv.leagueId, { class: 'in', type: 'text', maxlength: '40', placeholder: 'Team name', 'aria-label': 'Team name for ' + (inv.leagueName || 'league') }),
+          h('button', { class: 'btn primary', onclick: () => act.accept(inv) }, 'Accept'), h('button', { class: 'btn', onclick: () => act.decline(inv) }, 'Decline')))))) : null,
+    h('div', { class: 'card' }, h('h2', null, 'Your leagues'),
+      mine.length ? h('div', { class: 'lg' }, mine.map(l => leagueRow(l, 'Open'))) : h('div', { class: 'empty' }, 'You are not in a league yet. Join a public league below' + (canCreate() ? ' or start your own.' : ' or wait for an invitation.'))),
+    others.length ? h('div', { class: 'card' }, h('h2', null, isAdmin() ? 'All other leagues' : 'Public leagues'),
+      h('div', { class: 'lg' }, others.map(l => leagueRow(l, S.myInvites.some(i => i.leagueId === l.id) ? 'Open' : 'View')))) : null,
+    canCreate() ? createCard() : h('div', { class: 'card' }, h('h2', null, 'Start a league'),
+      h('p', { class: 'hint', style: 'margin:0' }, 'You have view-only access to this page. Ask the owner for Contributor access to create leagues and play.')));
+}
+
+function createCard() {
+  return h('div', { class: 'card' }, h('h2', null, 'Start a league'),
+    h('div', { class: 'stack' },
+      h('div', { class: 'form' },
+        h('label', { class: 'f', for: 'nl-name' }, 'League name', field('nl-name', { type: 'text', placeholder: 'Friday Night Grossers', maxlength: '60' })),
+        h('label', { class: 'f', for: 'nl-team' }, 'Your team name', field('nl-team', { type: 'text', placeholder: S.name || 'Commissioner', maxlength: '40' })),
+        h('label', { class: 'f', for: 'nl-budget' }, 'Starting money per player', field('nl-budget', { type: 'text', inputmode: 'decimal', value: '500m', placeholder: '500m' })),
+        h('label', { class: 'f', for: 'nl-metric' }, 'Default scoring view', select('nl-metric', METRICS, 'combined')),
+        h('label', { class: 'f', for: 'nl-vis' }, 'Who can find it', select('nl-vis', [['public', 'Public: anyone can see and join'], ['private', 'Private: invited players only']], 'public')),
+        h('label', { class: 'f', for: 'nl-max' }, 'Player limit (0 for none)', field('nl-max', { type: 'text', inputmode: 'numeric', value: '0' })),
+        h('label', { class: 'f', for: 'nl-start' }, 'League starts', field('nl-start', { type: 'date', value: todayStr() })),
+        h('label', { class: 'f', for: 'nl-end' }, 'League ends (optional)', field('nl-end', { type: 'date' }))),
+      h('div', { class: 'stack' },
+        check('nl-excl', 'One owner per movie. The first player to buy a movie owns it for the whole league.', true),
+        check('nl-rel', 'Allow buying movies that are already in theaters. Their gross to date counts in full.', true),
+        check('nl-short', 'Allow shorting: players can bet a movie will earn less than its budget.', true),
+        h('label', { class: 'f', for: 'nl-unrel', style: 'max-width:420px' }, 'Movies that have not opened yet',
+          select('nl-unrel', [['zero', 'Count as $0 until release (default)'], ['loss', 'Count as a loss of their price until they earn it back']], 'zero'))),
+      h('div', null, h('button', { class: 'btn primary', onclick: act.createLeague }, 'Create league'))));
+}
+
+function summaryStrip(rows) {
+  const l = L(), me = rows.find(r => r.uid === S.uid);
+  if (!me) return null;
+  const rank = rows.indexOf(me) + 1;
+  return h('div', { class: 'strip' },
+    h('div', { class: 'stat' }, h('b', null, '#' + rank + ' of ' + rows.length), h('span', null, 'Your rank')),
+    h('div', { class: 'stat' }, h('b', null, netEl(me.net, true)), h('span', null, 'Your net')),
+    h('div', { class: 'stat' }, h('b', { class: 'mono' }, money(me.cash)), h('span', null, 'Cash left of ' + money(l.startingBudget))),
+    h('div', { class: 'stat' }, h('b', null, String(me.items.length)), h('span', null, 'Movies owned')));
+}
+
+function posAction(x) {
+  const l = L(), st = leagueState(l);
+  if (st !== 'live') return h('span', { class: 'badge' }, st === 'ended' ? 'Final' : 'Not started');
+  if (!x.released) return h('button', { class: 'btn small', onclick: () => act.sell(x.p.movieId) }, x.side === 'short' ? 'Cover' : 'Sell');
+  if (x.side === 'short' && !x.settled) return h('span', { class: 'badge', title: 'Shorts settle 90 days after opening' }, 'Locked until ' + prettyDate(settleDate(x.m)));
+  if (x.m.grossAsOf == null) return h('span', { class: 'badge' }, 'Awaiting data');
+  return h('button', { class: 'btn small primary', onclick: () => act.cashOut(x.p.movieId), title: 'Take the current net and free your money' }, 'Cash out');
+}
+function pickTable(items, withActions, closed) {
+  closed = closed || [];
+  if (!items.length && !closed.length) return h('div', { class: 'empty' }, 'No movies bought yet.');
+  const sub = x => x.released ? (x.noData ? 'In theaters, box office not loaded yet' : 'Opened ' + prettyDate(x.m.releaseDate) + (x.side === 'short' ? ' · settles ' + prettyDate(settleDate(x.m)) : '')) : 'Opens ' + prettyDate(x.m.releaseDate) + (x.counts ? '' : ' · not scored yet');
+  return h('div', { class: 'tw' }, h('table', { class: 'st' },
+    h('thead', null, h('tr', null, h('th', null, 'Movie'), h('th', { class: 'num' }, 'Paid'), h('th', { class: 'num' }, 'Gross'), h('th', { class: 'num' }, 'Net'), withActions ? h('th', null, '') : null)),
+    h('tbody', null,
+      items.map(x => h('tr', null,
+        h('td', null, h('div', { class: 'mtitle' }, movieLink(x.m.title, x.p.movieId), x.side === 'short' ? h('span', { class: 'badge', style: 'margin-left:8px' }, 'Short') : null), h('div', { class: 'hint' }, sub(x))),
+        h('td', { class: 'num mono' }, money(x.p.price)),
+        h('td', { class: 'num mono' }, x.released ? money(x.g) : '—'),
+        h('td', { class: 'num' }, x.counts ? netEl(x.net) : h('span', { class: 'flat' }, 'Pending')),
+        withActions ? h('td', { class: 'num' }, posAction(x)) : null)),
+      closed.map(x => h('tr', null,
+        h('td', null, h('div', { class: 'mtitle' }, movieLink(x.m.title, x.c.movieId), x.side === 'short' ? h('span', { class: 'badge', style: 'margin-left:8px' }, 'Short') : null), h('div', { class: 'hint' }, 'Cashed out ' + new Date(x.c.closedAt || 0).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))),
+        h('td', { class: 'num mono' }, money(x.c.price)),
+        h('td', { class: 'num mono' }, money(x.g)),
+        h('td', { class: 'num' }, netEl(x.net)),
+        withActions ? h('td', { class: 'num' }, h('span', { class: 'badge' }, 'Closed')) : null)))));
+}
+
+function standingsTab(rows) {
+  if (!rows.length) return h('div', { class: 'card empty' }, 'Nobody has joined yet.');
+  const anyMissing = rows.some(r => r.missing);
+  return h('div', { class: 'stack' },
+    h('div', { class: 'tw' }, h('table', { class: 'st' },
+      h('thead', null, h('tr', null, h('th', null, '#'), h('th', null, 'Team'), h('th', { class: 'num hide-sm' }, 'Movies'), h('th', { class: 'num hide-sm' }, 'Cash left'), h('th', { class: 'num hide-sm' }, 'Spent'), h('th', { class: 'num hide-xs' }, 'Gross'), h('th', { class: 'num' }, 'Net'), h('th', { class: 'num hide-sm' }, 'Return %'))),
+      h('tbody', null, rows.flatMap((r, i) => {
+        const open = !!S.open[r.uid];
+        const main = h('tr', { class: r.uid === S.uid ? 'me' : '' },
+          h('td', { class: 'rank' }, String(i + 1)),
+          h('td', null, h('div', { class: 'tk' },
+            h('i', { class: 'tk-edge l' }), h('i', { class: 'tk-edge r' }), h('i', { class: 'tk-tp a' }), h('i', { class: 'tk-bt a' }), h('i', { class: 'tk-tp b' }), h('i', { class: 'tk-bt b' }),
+            h('div', { class: 'tk-stub', 'aria-hidden': 'true' }, h('span', null, 'Admit One')),
+            h('div', { class: 'tk-av' }, avatar(r.uid, 64, r.team, true)),
+            h('div', { class: 'tk-nm' + (isComm(L(), r.uid) ? ' sub' : '') },
+              h('button', { class: 'link nm', 'aria-expanded': String(open), onclick: () => { S.open[r.uid] = !open; render(); } }, r.team + (r.uid === S.uid ? ' (you)' : '')),
+              isComm(L(), r.uid) ? h('span', { class: 'hint' }, 'Commissioner') : null),
+            h('div', { class: 'tk-stub r', 'aria-hidden': 'true' }, h('span', null, 'Seat ' + (i + 1))))),
+          h('td', { class: 'num mono hide-sm' }, String(r.items.length)),
+          h('td', { class: 'num mono hide-sm' }, money(r.cash)),
+          h('td', { class: 'num mono hide-sm' }, money(r.spent)),
+          h('td', { class: 'num mono hide-xs' }, money(r.gross)),
+          h('td', { class: 'num' }, netEl(r.net)),
+          h('td', { class: 'num mono hide-sm ' + (r.roi == null || r.roi === 0 ? 'flat' : r.roi > 0 ? 'gain' : 'loss') }, r.roi == null ? '—' : pct(r.roi)));
+        const out = [main];
+        if (open) out.push(h('tr', { class: 'sub' }, h('td', { colspan: '8' }, h('div', { class: 'subin' }, pickTable(r.items, false, r.closed)))));
+        return out;
+      })))),
+    h('p', { class: 'hint' }, 'Net = gross minus price paid for a long, and price paid minus gross for a short. Gross is counted only for movies that have opened' + (L().countUnreleased ? ', and unopened longs count as a loss of their price.' : '; unopened movies count as $0.') + ' Every movie settles 90 days after it opens. Cashed-out movies stay in the totals.'
+      + (anyMissing ? ' Some opened movies have no box office loaded yet and count as $0 gross until an editor updates them.' : '')));
+}
+
+
+function fundingTab(rows) {
+  const l = L(), me = myMember();
+  if (!me) return joinCard();
+  const others = S.members.filter(m => m.uid !== S.uid);
+  const dealText = ln => money(ln.amount) + ' for ' + Math.round(ln.pct * 1000) / 10 + '%: repay ' + money(loanTotal(ln)) + ' from ' + Math.round(ln.pct * 1000) / 10 + '% of the profit on movies bought after the deal starts';
+  const mineAsBorrower = S.loans.filter(x => x.to === S.uid), mineAsLender = S.loans.filter(x => x.from === S.uid);
+  const incoming = mineAsLender.filter(x => x.status === 'requested');
+  const offered = mineAsBorrower.filter(x => x.status === 'offered');
+  const waiting = mineAsBorrower.filter(x => x.status === 'requested');
+  const active = S.loans.filter(x => x.status === 'active' && (x.to === S.uid || x.from === S.uid));
+  const row = (ln, body) => h('div', { class: 'lgi', style: 'align-items:flex-start;flex-wrap:wrap;gap:8px' }, body);
+  return h('div', { class: 'stack' },
+    h('div', { class: 'card stack' }, h('h3', null, 'Ask for budget'),
+      h('p', { class: 'hint', style: 'margin:0' }, 'Ask another player to back you, like two studios making a film together. They can say yes for a percentage. If you accept, you get the cash now, and they take that percentage of your profit on movies you buy afterwards until they have their money back plus that percentage.'),
+      others.length ? h('div', { class: 'tools' },
+        h('label', { class: 'f', for: 'fd-who' }, 'Ask', select('fd-who', [['', 'Choose a player'], ...others.map(m => [m.uid, m.team])], '')),
+        h('label', { class: 'f', for: 'fd-amt' }, 'Amount', field('fd-amt', { type: 'text', inputmode: 'decimal', placeholder: '100m' })),
+        h('div', null, h('button', { class: 'btn primary', onclick: act.requestLoan }, 'Send request'))) : h('div', { class: 'empty' }, 'No other players in this league yet.')),
+    incoming.length ? h('div', { class: 'card stack' }, h('h3', null, 'Requests to you'),
+      h('div', { class: 'lg' }, incoming.map(ln => row(ln, [
+        h('span', null, h('b', null, teamName(ln.to)), ' wants ', h('b', { class: 'mono' }, money(ln.amount))),
+        h('div', { class: 'row' }, field('fd-pct-' + ln.id, { type: 'text', class: 'in', style: 'width:84px', inputmode: 'decimal', placeholder: '% (e.g. 12)', 'aria-label': 'Percentage you want' }),
+          h('button', { class: 'btn small primary', onclick: () => act.offerLoan(ln.id) }, 'Offer'),
+          h('button', { class: 'btn small', onclick: () => act.closeLoan(ln.id, 'declined') }, 'Decline'))])))) : null,
+    offered.length ? h('div', { class: 'card stack' }, h('h3', null, 'Offers for you'),
+      h('div', { class: 'lg' }, offered.map(ln => row(ln, [
+        h('span', null, h('b', null, teamName(ln.from)), ' offers ', dealText(ln) + '.'),
+        h('div', { class: 'row' }, h('button', { class: 'btn small primary', onclick: () => act.acceptLoan(ln.id) }, 'Accept'),
+          h('button', { class: 'btn small', onclick: () => act.closeLoan(ln.id, 'declined') }, 'Decline'))])))) : null,
+    waiting.length ? h('div', { class: 'card stack' }, h('h3', null, 'Waiting on a reply'),
+      h('div', { class: 'lg' }, waiting.map(ln => row(ln, [h('span', null, money(ln.amount) + ' from ' + teamName(ln.from)), h('button', { class: 'btn small', onclick: () => act.closeLoan(ln.id, 'cancelled') }, 'Cancel')])))) : null,
+    h('div', { class: 'card stack' }, h('h3', null, 'Active deals'),
+      active.length ? h('div', { class: 'lg' }, active.map(ln => {
+        const total = loanTotal(ln), done = Math.min(total, ln.repaid || 0), borrower = ln.to === S.uid;
+        return h('div', { class: 'lgi', style: 'display:block' },
+          h('div', null, borrower ? 'You owe ' : 'You are owed by ', h('b', null, teamName(borrower ? ln.from : ln.to)), ': ', money(loanLeft(ln)), ' left of ', money(total), h('span', { class: 'hint' }, ' · ' + Math.round(ln.pct * 1000) / 10 + '% of profit on movies bought after ' + prettyDate(new Date(ln.activeAt || 0).toISOString().slice(0, 10)))),
+          h('div', { class: 'bar', style: 'margin-top:6px', role: 'img', 'aria-label': Math.round(done / total * 100) + ' percent repaid' }, h('i', { style: 'width:' + (done / total * 100) + '%' })));
+      })) : h('div', { class: 'empty' }, 'No active deals.')),
+    h('p', { class: 'hint' }, 'Funding deals always use combined (domestic plus international) gross. A share is taken when you cash out a profitable movie. Unrealized profits are counted in the standings as if the share were already paid, so holding a winner does not avoid it.'));
+}
+
+function marketTab() {
+  const l = L(), me = myMember(), canPrice = canManage(l);
+  const cash = cashOf(S.uid), lst = leagueState(l);
+  let list = Object.entries(S.movies).map(([id, m]) => ({ id, ...m }));
+  const q = S.q.trim().toLowerCase();
+  if (q) list = list.filter(m => m.title.toLowerCase().includes(q));
+  if (S.genre !== 'all') list = list.filter(m => ((m.info && m.info.genres) || []).includes(S.genre));
+  const f = S.filter;
+  list = list.filter(m => {
+    const st = status(m)[0], price = priceOf(m.id), own = ownerOfMovie(m.id);
+    if (f === 'open') return st !== 'Released';
+    if (f === 'theaters') return st === 'In theaters';
+    if (f === 'upcoming') return st === 'Upcoming';
+    if (f === 'available') return price && price <= cash && (!own || l.exclusive === false || l.allowShorts !== false) && st !== 'Released' && !(isReleased(m) && l.allowReleased === false);
+    return true;
+  });
+  const key = { release: (a, b) => (a.releaseDate || '9').localeCompare(b.releaseDate || '9'), price: (a, b) => (priceOf(b.id) || 0) - (priceOf(a.id) || 0), gross: (a, b) => gross(b, metric()) - gross(a, metric()) };
+  list.sort(key[S.sort]);
+  const rows = list.map(m => {
+    const price = priceOf(m.id), own = ownerOfMovie(m.id), [st, stc] = status(m), released = isReleased(m);
+    const mineP = myPick(m.id), taken = !mineP && own && l.exclusive !== false;
+    const g = gross(m, metric());
+    let action;
+    if (price == null) action = canPrice ? h('div', { class: 'row', style: 'justify-content:flex-end;flex-wrap:nowrap' },
+      field('lp-' + m.id, { type: 'text', class: 'in', style: 'width:96px', inputmode: 'decimal', placeholder: 'e.g. 120m', 'aria-label': 'Set price for ' + m.title }),
+      h('button', { class: 'btn small', onclick: () => act.setPrice(m.id) }, 'Set price')) : h('span', { class: 'hint' }, 'Price TBD');
+    else if (mineP) { const x = evalPick(mineP); action = h('div', { class: 'row', style: 'justify-content:flex-end' }, h('span', { class: 'badge live' }, x.side === 'short' ? 'Shorted' : 'Owned'), posAction(x)); }
+    else if (!me) action = h('span', { class: 'hint' }, 'Join to buy');
+    else if (lst !== 'live') action = h('span', { class: 'badge' }, lst === 'ended' ? 'League over' : 'Not started');
+    else if (released && l.allowReleased === false) action = h('span', { class: 'badge' }, 'Locked');
+    else if (released && myExit(m.id)) action = h('span', { class: 'badge', title: 'You sold this earlier' }, 'Sold earlier');
+    else {
+      const can = price <= cash, btns = [];
+      if (!taken) btns.push(h('button', { class: 'btn primary small', disabled: !can, title: can ? '' : 'You need ' + money(price - cash) + ' more', onclick: () => act.buy(m.id, 'long'), 'aria-label': 'Buy ' + m.title + ' for ' + money(price) }, can ? 'Buy' : 'Over budget'));
+      else btns.push(h('span', { class: 'hint' }, 'Owned by ' + teamName(own.uid)));
+      if (l.allowShorts !== false) btns.push(h('button', { class: 'btn small', disabled: !can, title: 'Bet that it earns less than ' + money(price), onclick: () => act.buy(m.id, 'short'), 'aria-label': 'Short ' + m.title }, 'Short'));
+      action = h('div', { class: 'row', style: 'justify-content:flex-end;flex-wrap:nowrap' }, btns);
+    }
+    return h('tr', { class: S.flash === m.id ? 'tear' : '' },
+      h('td', null, h('div', { class: 'mtitle' }, movieLink(m.title, m.id)), h('div', { class: 'row', style: 'gap:8px' }, h('span', { class: 'badge ' + stc }, st === 'Upcoming' ? 'Coming soon' : st === 'In theaters' ? 'Now showing' : st), h('span', { class: 'hint' }, prettyDate(m.releaseDate)))),
+      h('td', { class: 'num' }, price == null ? h('span', { class: 'flat' }, 'TBD') : h('div', null, h('div', { class: 'mono' }, money(price)), (S.prices[m.id] ? h('div', { class: 'hint' }, 'League price') : m.budgetNote ? h('div', { class: 'hint', title: m.budgetNote }, 'Reported') : null))),
+      h('td', { class: 'num hide-sm' }, released ? h('div', null, h('div', { class: 'mono' }, m.grossAsOf == null ? 'Not loaded' : money(g)), m.grossAsOf ? h('div', { class: 'hint' }, 'as of ' + prettyDate(m.grossAsOf)) : null) : h('span', { class: 'flat' }, '—')),
+      h('td', { class: 'num hide-sm' }, price != null && released && m.grossAsOf != null ? netEl(g - price) : h('span', { class: 'flat' }, '—')),
+      h('td', { class: 'num act' }, action));
+  });
+  return h('div', { class: 'stack' },
+    h('div', { class: 'tools' },
+      h('label', { class: 'f', for: 'mk-q' }, 'Search', h('input', { id: 'mk-q', class: 'in', type: 'search', value: S.q, placeholder: 'Movie title', oninput: e => { S.q = e.target.value; render(); } })),
+      h('label', { class: 'f', for: 'mk-f' }, 'Show', select('mk-f', [['open', 'In theaters and upcoming'], ['theaters', 'In theaters'], ['upcoming', 'Upcoming'], ['available', 'I can buy now'], ['all', 'Everything']], S.filter, v => { S.filter = v; render(); })),
+      h('label', { class: 'f', for: 'mk-g' }, 'Genre', select('mk-g', [['all', 'All genres'], ...allGenres().map(g => [g, g])], S.genre, v => { S.genre = v; render(); })),
+      h('label', { class: 'f', for: 'mk-s' }, 'Sort', select('mk-s', [['release', 'Release date'], ['price', 'Price, high to low'], ['gross', 'Gross, high to low']], S.sort, v => { S.sort = v; render(); })),
+      h('div', { class: 'hint', style: 'margin-left:auto' }, 'Your cash: ', h('b', { class: 'mono' }, money(cash)))),
+    rows.length ? h('div', { class: 'tw' }, h('table', null,
+      h('thead', null, h('tr', null, h('th', null, 'Movie'), h('th', { class: 'num' }, 'Price (budget)'), h('th', { class: 'num hide-sm' }, 'Gross to date'), h('th', { class: 'num hide-sm' }, 'Net if owned'), h('th', null, ''))),
+      h('tbody', null, rows))) : h('div', { class: 'card empty' }, S.loaded.movies && !Object.keys(S.movies).length ? 'The movie catalog is empty. A site admin can add movies in the admin console.' : 'No movies match.'),
+    h('p', { class: 'hint' }, 'A movie costs its production budget. Buy is a long: you win when it earns more than its budget. Short is the opposite: you win when it earns less. Movies with no confirmed budget show TBD until the commissioner sets a league price.'));
+}
+
+function rosterTab(rows) {
+  const l = L(), me = myMember();
+  if (!me) return joinCard();
+  const r = rows.find(x => x.uid === S.uid);
+  return h('div', { class: 'stack' },
+    h('div', { class: 'card' }, h('h3', null, 'Budget'),
+      h('div', { class: 'row between' }, h('span', { class: 'hint' }, 'Tied up in open positions: ' + money(r.spent)), h('b', { class: 'mono' }, short(r.cash) + ' cash')),
+      h('div', { class: 'bar', style: 'margin-top:8px', role: 'img', 'aria-label': Math.round(Math.max(0, r.spent) / Math.max(1, r.spent + Math.max(0, r.cash)) * 100) + ' percent of your money is in open positions' }, h('i', { style: 'width:' + Math.min(100, r.spent / Math.max(1, r.spent + Math.max(0, r.cash)) * 100) + '%' })),
+      r.cash < 0 ? h('p', { class: 'hint', style: 'margin:8px 0 0' }, 'You are below $0. You cannot buy until you cash out or get funding from another player (Funding tab).') : null),
+    pickTable(r.items, true, r.closed),
+    h('div', { class: 'card' }, h('h3', null, 'Team name'),
+      h('div', { class: 'row' }, field('rn-team', { class: 'in', type: 'text', maxlength: '40', value: me.team, 'aria-label': 'Team name' }),
+        h('button', { class: 'btn', onclick: act.rename }, 'Rename'))));
+}
+
+function joinCard() {
+  const l = L(), invited = S.myInvites.some(i => i.leagueId === l.id);
+  return h('div', { class: 'card' }, h('h3', null, invited ? 'You are invited' : 'Join this league'),
+    !(S.uid && S.canWrite) ? h('p', { class: 'hint' }, S.uid ? 'You have view-only access. Ask the owner for Contributor access to play.' : 'Sign in to play.') :
+    h('div', { class: 'row' },
+      h('label', { class: 'f', for: 'jn-team' }, 'Team name', field('jn-team', { type: 'text', maxlength: '40', placeholder: S.name || 'My team' })),
+      h('button', { class: 'btn primary', style: 'align-self:flex-end', onclick: act.join }, 'Join with ' + money(l.startingBudget))));
+}
+
+function rulesTab() {
+  const l = L(), live = leagueSpan(l);
+  const sec = (title, intro, items) => h('div', { class: 'card stack' }, h('h3', null, title),
+    intro ? h('p', { style: 'margin:0' }, intro) : null,
+    items && items.length ? h('ul', { class: 'plain' }, items.map(t => h('li', null, t))) : null);
+  const phase = (when, longs, shorts) => h('tr', null, h('td', { class: 'mtitle' }, when), h('td', null, longs), h('td', null, shorts));
+  return h('div', { class: 'stack' },
+    sec('The idea', 'You are a studio exec. You draft movies with a budget, and whichever team ends up with the most profit across its movies wins. A movie’s price is its production budget, and what it earns at the box office is its gross. Buy a movie you think will beat its budget, or bet against one you think will flop.', [
+      'Net profit on a movie = what it earned minus what you paid for it (reversed for a short).',
+      'Your team’s score is the total net across all of its movies, open and cashed out.',
+      'The Standings tab ranks every team by that total. Switch between domestic, international and combined gross at the top of the league.']),
+    sec('Your money', 'Everyone starts with ' + money(l.startingBudget) + '.', [
+      'Cash left = starting money − the price of every movie you currently hold + net profit you have locked in by cashing out ± any funding you have taken or given.',
+      'Buying a movie, long or short, ties up its price until you sell it, cover it or cash it out.',
+      'You can only buy a movie if you have enough cash for its price. Cash can fall below $0 only if your positions lose money, and then you can ask other players for funding.',
+      'Return % = net profit ÷ the total price of the movies you picked.']),
+    sec('Movie prices', null, [
+      'A movie’s price is its production budget, shown in full dollars on the Box Office tab.',
+      'If a movie has no confirmed budget yet, its price shows TBD. A commissioner or admin can set a league price. Nobody can buy it until it has a price.',
+      l.exclusive === false ? 'Several players can own the same movie in this league.' : 'One owner per movie: the first player to buy a movie owns it for the whole league. Others can still short it.',
+      l.allowReleased === false ? 'Movies lock when they open. You can only buy before opening day.' : 'Movies already in theaters can be bought, and the gross they have earned so far counts in full.']),
+    sec('Going long (Buy)', 'You are betting the movie earns more than its budget.', [
+      'You pay the price. Net = gross − price. A $400M movie that grosses $650M is +$250M; one that grosses $300M is −$100M.',
+      'The most you can lose is the price. There is no limit on how much you can win.',
+      'You can cash a long out at any time after the movie opens (see below).']),
+    sec('Going short', l.allowShorts === false ? 'Shorting is turned off in this league.' : 'You are betting the movie earns less than its budget, like shorting a stock.', l.allowShorts === false ? [] : [
+      'A short costs the same as a long: the price is held as collateral from your cash.',
+      'Net = price − gross. A $200M movie that grosses $120M is +$80M for you; one that grosses $350M is −$150M.',
+      'Losses are not capped. A runaway hit can push your cash to $0 or below.',
+      'A short cannot be cashed out until 90 days after the movie opens. You can keep holding it longer if you think it will lose even more, and its gross keeps counting in the meantime.',
+      'You cannot long and short the same movie.']),
+    h('div', { class: 'card stack' }, h('h3', null, 'The life of a movie'),
+      h('p', { style: 'margin:0' }, 'Every movie runs and settles from its opening day until 90 days after. That covers its domestic and international runs.'),
+      h('div', { class: 'tw' }, h('table', { class: 'st' },
+        h('thead', null, h('tr', null, h('th', null, 'Stage'), h('th', null, 'Longs'), h('th', null, 'Shorts'))),
+        h('tbody', null,
+          phase('Before it opens', 'Buy or Sell. Selling returns your full price, and you can buy it again.', 'Short or Cover. Covering returns your full collateral.'),
+          phase('Opening day to day 90', 'Cash out any time to lock in the net, or hold.', 'Locked. Gross keeps counting, and it can still move for or against you.'),
+          phase('After day 90', 'Settled. The final gross is counted.', 'Settled. Cash out to lock in the net.'))))),
+    sec('Cashing out and trading', 'Cashing out lets you trade movies like stocks to build profit in a certain stretch of the league.', [
+      'Cash out a long and you lock in net profit (or loss) at today’s gross, and the movie’s price comes back to your cash along with the net.',
+      'Once a movie has opened, if you sell or cash it out you cannot buy it again. Before it opens, you can sell and rebuy as much as you like.',
+      'Cashed-out movies stay in your totals. Their locked-in net keeps counting toward your score.',
+      'Cashing out also settles any funding you owe on that profit (see Funding).']),
+    sec('Where the numbers come from', null, [
+      'Gross comes from The Numbers and is refreshed once a day, so a movie’s total can be up to a day behind.',
+      'A movie’s gross stops changing 90 days after it opens.',
+      'Combined gross = domestic + international. The metric switch at the top of the league changes how every number and ranking is shown.',
+      l.countUnreleased ? 'A movie that has not opened yet counts as a loss of its full price for a long, until it opens (shorts on it count $0).' : 'A movie that has not opened yet counts as $0 until it opens. Nothing is gained or lost on it before then.',
+      'A movie that has opened but has no gross data yet is counted as $0 until numbers arrive.']),
+    sec('League timeframe', live + '.', [
+      'You can only buy, short, sell or cash out while the league is live. Before it starts, you can browse. After it ends, the standings are final.',
+      'Gross counts only up to the league’s end date, so the same movie can score differently in leagues with different end dates.',
+      'A league with no end date keeps running until a commissioner sets an end date.']),
+    sec('Funding: borrowing from other players', 'If your cash runs low or negative, ask another player for money. Two players back a film together, like two studios sharing a production.', [
+      'Ask: on the Funding tab, choose a player and the amount you need.',
+      'Offer: the lender replies with a percentage. Example: A asks B for $100M, and B says yes for 12%.',
+      'Accept: if A agrees, A gets the $100M right away, and A and B are bound by the deal.',
+      'Repay: from then on, B takes the agreed percentage (12%) of the profit on films A buys until B has received the $100M back plus 12%, which is $112M in total.',
+      'Cash-out profits are shared as they are locked in. Profits on movies A still holds count toward B’s share as they build, up to what is still owed.',
+      'Funding only draws on profit from movies A buys after the deal starts. A can decline an offer, and a request or offer can be cancelled any time before it is accepted.']),
+    sec('Who runs the league', null, [
+      'The player who creates a league is its commissioner and can change the rules above, set prices for movies with no budget, invite or add players, and name co-commissioners.',
+      'Co-commissioners have the same powers. Site admins can manage any league.',
+      'Any signed-in player can start a new league. To help run someone else’s league, a commissioner or admin has to name you a co-commissioner.',
+      (l.visibility === 'private' ? 'This is a private league: players join by invitation only.' : 'This is a public league: anyone can join.') + (l.maxMembers > 0 ? ' It is limited to ' + l.maxMembers + ' players.' : '')]));
+}
+function leagueTab() {
+  const l = L(), mgr = canManage(l);
+  if (!mgr) return rulesTab();
+  const memberIds = new Set(S.members.map(m => m.uid)), invIds = new Set(S.leagueInvites.map(i => i.uid));
+  const hits = S.hits.filter(x => x.id !== S.uid && !memberIds.has(x.id) && !invIds.has(x.id));
+  return h('div', { class: 'stack' },
+    h('div', { class: 'card' }, h('h3', null, 'League settings'),
+      h('div', { class: 'stack' },
+        h('div', { class: 'form' },
+          h('label', { class: 'f', for: 'lr-name' }, 'League name', field('lr-name', { type: 'text', value: l.name, maxlength: '60' })),
+          h('label', { class: 'f', for: 'lr-budget' }, 'Starting money per player', field('lr-budget', { type: 'text', value: String(l.startingBudget), inputmode: 'decimal' })),
+          h('label', { class: 'f', for: 'lr-vis' }, 'Who can find it', select('lr-vis', [['public', 'Public: anyone can see and join'], ['private', 'Private: invited players only']], l.visibility || 'public')),
+          h('label', { class: 'f', for: 'lr-max' }, 'Player limit (0 for none)', field('lr-max', { type: 'text', value: String(l.maxMembers || 0), inputmode: 'numeric' })),
+          h('label', { class: 'f', for: 'lr-metric' }, 'Default scoring view', select('lr-metric', METRICS, l.defaultMetric)),
+          h('label', { class: 'f', for: 'lr-start' }, 'League starts', field('lr-start', { type: 'date', value: l.startDate || '' })),
+          h('label', { class: 'f', for: 'lr-end' }, 'League ends', field('lr-end', { type: 'date', value: l.endDate || '' })),
+          h('label', { class: 'f', for: 'lr-unrel' }, 'Unopened movies', select('lr-unrel', [['zero', 'Count as $0'], ['loss', 'Count as a loss']], l.countUnreleased ? 'loss' : 'zero'))),
+        check('lr-rel', 'Allow buying movies that are already in theaters', l.allowReleased !== false),
+        check('lr-short', 'Allow shorting', l.allowShorts !== false),
+        h('p', { class: 'hint' }, 'After the end date, trading stops and open positions are marked at the last box office reading on or before that date. Changing the starting money applies to everyone right away. Players who already spent more than the new amount show negative cash and cannot buy more. Making a league private hides it from the public list; it does not remove current players.'),
+        h('div', null, h('button', { class: 'btn primary', onclick: act.saveRules }, 'Save settings')))),
+    h('div', { class: 'card' }, h('h3', null, 'Add or invite players'),
+      h('label', { class: 'f', for: 'iv-q', style: 'max-width:380px' }, 'Find a player by name',
+        field('iv-q', { type: 'search', placeholder: 'Start typing a name', autocomplete: 'off', oninput: e => inviteInput(e.target.value) })),
+      hits.length ? h('div', { class: 'lg', style: 'margin-top:10px' }, hits.map(x => h('div', { class: 'lgi' }, h('span', null, x.name), h('span', { class: 'row', style: 'gap:6px' }, h('button', { class: 'btn small primary', onclick: () => act.addPlayer(x.id, x.name) }, 'Add to league'), h('button', { class: 'btn small', onclick: () => act.invite(x) }, 'Invite'))))) :
+        h('p', { class: 'hint', style: 'margin:10px 0 0' }, dval('iv-q', '').trim().length >= 2 ? 'No one new matches that name. People appear here once they can open this page.' : 'Type at least two letters. Add puts them in the league now with the starting budget; Invite lets them accept first.'),
+      S.leagueInvites.length ? h('div', { style: 'margin-top:14px' }, h('div', { class: 'hint' }, 'Pending invitations'),
+        h('div', { class: 'lg' }, S.leagueInvites.map(i => h('div', { class: 'lgi' }, h('span', null, nameOf(i.uid) || 'Invited player'), h('span', { class: 'row', style: 'gap:6px' }, h('button', { class: 'btn small primary', onclick: () => act.addPlayer(i.uid, nameOf(i.uid)) }, 'Add now'), h('button', { class: 'btn small', onclick: () => act.uninvite(i) }, 'Cancel')))))) : null),
+    h('div', { class: 'card' }, h('h3', null, 'Commissioners'),
+      h('p', { class: 'hint' }, 'The league’s creator is its commissioner. Add a co-commissioner to let another player manage rules, prices and players.'),
+      h('div', { class: 'lg' }, [l.ownerId, ...(l.commissioners || [])].map(uid => h('div', { class: 'lgi' },
+        h('div', { class: 'row', style: 'gap:10px;flex-wrap:nowrap' }, avatar(uid, 26, nameOf(uid)), h('span', { class: 'mtitle' }, (S.members.find(m => m.uid === uid) || {}).team || nameOf(uid) || 'Commissioner'), uid === l.ownerId ? h('span', { class: 'badge' }, 'Owner') : null),
+        uid === l.ownerId ? null : h('button', { class: 'btn small danger', onclick: () => act.setCommissioner(uid, false) }, 'Remove')))),
+      S.members.filter(m => !isComm(l, m.uid)).length ? h('div', { class: 'row', style: 'margin-top:12px' },
+        select('cm-pick', S.members.filter(m => !isComm(l, m.uid)).map(m => [m.uid, m.team + (nameOf(m.uid) && nameOf(m.uid) !== m.team ? ' · ' + nameOf(m.uid) : '')]), S.members.filter(m => !isComm(l, m.uid))[0].uid),
+        h('button', { class: 'btn small primary', onclick: () => act.setCommissioner(dval('cm-pick', S.members.filter(m => !isComm(l, m.uid))[0].uid), true) }, 'Make co-commissioner')) :
+        h('p', { class: 'hint', style: 'margin:10px 0 0' }, 'Every player in this league is already a commissioner. Add players first to choose someone else.')),
+    h('div', { class: 'card' }, h('h3', null, 'Players'),
+      S.members.length ? h('div', { class: 'lg' }, S.members.map(m => h('div', { class: 'lgi' },
+        h('div', { class: 'row', style: 'gap:10px;flex-wrap:nowrap' }, avatar(m.uid, 26, m.team), h('span', { class: 'mtitle' }, m.team), nameOf(m.uid) && nameOf(m.uid) !== m.team ? h('span', { class: 'hint' }, ' · ' + nameOf(m.uid)) : null, m.uid === l.ownerId ? h('span', { class: 'badge', style: 'margin-left:8px' }, 'Commissioner') : null),
+        m.uid === l.ownerId ? null : h('button', { class: 'btn small danger', onclick: () => act.removeMember(m.uid) }, S.confirmDel === 'm' + m.uid ? 'Click again to remove' : 'Remove')))) : h('div', { class: 'empty' }, 'No players yet.')),
+    h('div', { class: 'card' }, h('h3', null, 'Delete league'),
+      h('p', { class: 'hint' }, 'Deletes the league, every player’s roster and all invitations. This cannot be undone.'),
+      h('div', { class: 'row' }, h('button', { class: 'btn danger', onclick: () => act.deleteLeague(l.id) }, S.confirmDel === 'l' + l.id ? 'Click again to delete everything' : 'Delete league'),
+        S.confirmDel === 'l' + l.id ? h('button', { class: 'btn', onclick: () => { S.confirmDel = null; render(); } }, 'Cancel') : null)));
+}
+
+function dataTab() {
+  const movies = Object.entries(S.movies).map(([id, m]) => ({ id, ...m })).sort((a, b) => (a.releaseDate || '9').localeCompare(b.releaseDate || '9'));
+  return h('div', { class: 'stack' },
+    h('p', { class: 'hint' }, 'This catalog is shared by every league. Enter budgets and box office totals in dollars, or shorthand such as 150m and 1.2b. Saving a gross stamps today’s date as its as-of date.'),
+    h('div', { class: 'tw' }, h('table', { style: 'min-width:860px' },
+      h('thead', null, h('tr', null, h('th', null, 'Movie'), h('th', null, 'Opens'), h('th', null, 'Budget'), h('th', null, 'Domestic'), h('th', null, 'International'), h('th', null, 'As of'), h('th', null, ''))),
+      h('tbody', null, movies.map(m => {
+        const w = 'width:118px';
+        return h('tr', null,
+          h('td', null, h('div', { class: 'mtitle' }, m.title), m.budgetNote ? h('div', { class: 'hint' }, m.budgetNote) : null, m.grossNote ? h('div', { class: 'hint' }, m.grossNote) : null),
+          h('td', null, field('am-' + m.id + '-r', { class: 'in', type: 'text', style: 'width:116px', value: m.releaseDate || '', 'aria-label': 'Release date for ' + m.title })),
+          h('td', null, field('am-' + m.id + '-b', { class: 'in mono', type: 'text', style: w, value: m.budget ? String(m.budget) : '', placeholder: 'TBD', 'aria-label': 'Budget for ' + m.title })),
+          h('td', null, field('am-' + m.id + '-d', { class: 'in mono', type: 'text', style: w, value: String(m.domestic || 0), 'aria-label': 'Domestic gross for ' + m.title })),
+          h('td', null, field('am-' + m.id + '-i', { class: 'in mono', type: 'text', style: w, value: String(m.international || 0), 'aria-label': 'International gross for ' + m.title })),
+          h('td', { class: 'hint' }, m.grossAsOf ? prettyDate(m.grossAsOf) : 'Not loaded'),
+          h('td', null, h('button', { class: 'btn small', onclick: () => act.saveMovie(m.id) }, 'Save')));
+      })))),
+    h('div', { class: 'grid2' },
+      h('div', { class: 'card' }, h('h3', null, 'Add a movie'),
+        h('div', { class: 'form' },
+          h('label', { class: 'f', for: 'ad-title' }, 'Title', field('ad-title', { type: 'text' })),
+          h('label', { class: 'f', for: 'ad-date' }, 'Release date', field('ad-date', { type: 'text', placeholder: '2027-03-12' })),
+          h('label', { class: 'f', for: 'ad-budget' }, 'Budget (optional)', field('ad-budget', { type: 'text', placeholder: '120m' }))),
+        h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn primary', onclick: act.addMovie }, 'Add movie'))),
+      h('div', { class: 'card' }, h('h3', null, 'Paste updates'),
+        h('p', { class: 'hint' }, 'One movie per line: title, release date, budget, domestic, international. Separate with commas or tabs. Leave a field empty to keep what is stored. Titles that match an existing movie update it; new titles need a release date.'),
+        h('textarea', { id: 'bk-text', class: 'in', rows: '5', style: 'width:100%;font-family:var(--mono);font-size:13px', placeholder: 'Avengers: Doomsday, , , 150m, 210m', oninput: e => { S.drafts['bk-text'] = e.target.value; } }, ''),
+        h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn primary', onclick: act.bulk }, 'Apply updates')))));
+}
+
+function adminView() {
+  const tabs = [['people', 'People'], ['leagues', 'All leagues'], ['catalog', 'Movie catalog']];
+  let body;
+  if (S.adminTab === 'people') {
+    const rows = S.allProfiles.slice().sort((a, b) => (nameOf(a.id) || a.id).localeCompare(nameOf(b.id) || b.id));
+    body = h('div', { class: 'stack' },
+      h('div', { class: 'card' }, h('h3', null, 'Admins'),
+        h('p', { class: 'hint', style: 'margin:0' }, 'Admins are the people with Editor access to this page. Add or remove them from the Share menu on claude.ai. Admins have full control of the site and every league, private ones included.')),
+      rows.length ? h('div', { class: 'tw' }, h('table', null,
+        h('thead', null, h('tr', null, h('th', null, 'Person'), h('th', null, 'Joined'), h('th', null, 'Account type'))),
+        h('tbody', null, rows.map(p => h('tr', null,
+          h('td', null, nameOf(p.id) || 'Unnamed person' + (p.id === S.uid ? ' (you)' : '')),
+          h('td', { class: 'hint' }, p.joinedAt ? prettyDate(new Date(p.joinedAt).toISOString().slice(0, 10)) : '—'),
+          h('td', null, (() => { const el = h('select', { id: 'rl-' + p.id, 'aria-label': 'Account type for ' + (nameOf(p.id) || p.id) }, [['member', 'Member'], ['commissioner', 'Commissioner']].map(([v, t]) => h('option', { value: v }, t))); el.value = p.role; el.addEventListener('change', () => act.setRole(p.id, el.value)); return el; })()))))))
+        : h('div', { class: 'card empty' }, 'Nobody has chosen an account type yet.'));
+  } else if (S.adminTab === 'leagues') {
+    body = S.leagues.length ? h('div', { class: 'tw' }, h('table', null,
+      h('thead', null, h('tr', null, h('th', null, 'League'), h('th', null, 'Access'), h('th', null, 'Commissioner'), h('th', { class: 'num' }, 'Budget'), h('th', null, ''))),
+      h('tbody', null, S.leagues.map(l => h('tr', null,
+        h('td', { class: 'mtitle' }, l.name), h('td', null, visBadge(l)), h('td', null, nameOf(l.ownerId) || 'Unnamed person'),
+        h('td', { class: 'num mono' }, money(l.startingBudget)),
+        h('td', { class: 'num' }, h('div', { class: 'row', style: 'justify-content:flex-end;flex-wrap:nowrap' }, h('button', { class: 'btn small', onclick: () => openLeague(l.id) }, 'Open'),
+          h('button', { class: 'btn small danger', onclick: () => act.deleteLeague(l.id) }, S.confirmDel === 'l' + l.id ? 'Confirm delete' : 'Delete'))))))))
+      : h('div', { class: 'card empty' }, 'No leagues yet.');
+  } else body = dataTab();
+  return h('div', { class: 'stack' }, h('div', { class: 'card' }, h('h2', null, 'Site admin'), h('p', { class: 'hint', style: 'margin:0' }, 'Manage people, every league and the shared movie catalog.')),
+    h('nav', { class: 'tabs', 'aria-label': 'Admin sections' }, tabs.map(([k, t]) => h('button', { 'aria-current': S.adminTab === k ? 'page' : null, onclick: () => { S.adminTab = k; S.confirmDel = null; render(); } }, t))), body);
+}
+
+
+/* ---------- movie detail page ---------- */
+function openMovie(id) { S.movieId = id; render(); window.scrollTo(0, 0); }
+function movieLink(title, id) { return h('button', { class: 'mlink', type: 'button', onclick: () => openMovie(id) }, title); }
+const SVGNS = 'http://www.w3.org/2000/svg';
+function sv(tag, attrs, ...kids) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  for (const k of kids.flat()) if (k != null) el.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return el;
+}
+function histSeries(m, which) {
+  return (m.history || []).filter(x => x && x.d).map(x => {
+    const dom = x.dom == null ? null : +x.dom, intl = x.intl == null ? null : +x.intl;
+    const v = which === 'domestic' ? dom : which === 'international' ? intl : (dom == null || intl == null ? null : dom + intl);
+    return { d: x.d, v };
+  }).filter(x => x.v != null && !isNaN(x.v)).sort((a, b) => a.d.localeCompare(b.d));
+}
+function trendChart(pts) {
+  const W = 680, H = 280, L0 = 128, R = 18, T = 16, B = 34;
+  const t0 = new Date(pts[0].d).getTime(), t1 = new Date(pts[pts.length - 1].d).getTime();
+  const maxV = Math.max(...pts.map(p => p.v)), top = maxV > 0 ? maxV * 1.08 : 1;
+  const X = d => pts.length < 2 || t1 === t0 ? (L0 + W - R) / 2 : L0 + (new Date(d).getTime() - t0) / (t1 - t0) * (W - R - L0);
+  const Y = v => T + (1 - v / top) * (H - T - B);
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': 'Gross to date, by day. Latest ' + money(pts[pts.length - 1].v) + ' as of ' + prettyDate(pts[pts.length - 1].d) + '.' });
+  [0, .5, 1].forEach(f => {
+    const v = top / 1.08 * f, y = Y(v);
+    svg.append(sv('line', { x1: L0, x2: W - R, y1: y, y2: y, stroke: 'var(--line)', 'stroke-dasharray': f ? '3 4' : '' }));
+    svg.append(sv('text', { x: L0 - 8, y: y + 4, 'text-anchor': 'end' }, money(v)));
+  });
+  const xs = pts.length > 2 ? [pts[0], pts[Math.floor((pts.length - 1) / 2)], pts[pts.length - 1]] : pts;
+  xs.forEach((p, i) => svg.append(sv('text', { x: X(p.d), y: H - 10, 'text-anchor': pts.length > 1 ? (i === 0 ? 'start' : i === xs.length - 1 ? 'end' : 'middle') : 'middle' }, prettyDate(p.d))));
+  if (pts.length > 1) svg.append(sv('polyline', { points: pts.map(p => X(p.d) + ',' + Y(p.v)).join(' '), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+  pts.forEach(p => svg.append(sv('circle', { cx: X(p.d), cy: Y(p.v), r: 4.5, fill: 'var(--gold)', stroke: 'var(--accent)', 'stroke-width': 2 }, sv('title', {}, prettyDate(p.d) + ': ' + money(p.v)))));
+  return svg;
+}
+function area(id, props) {
+  const el = h('textarea', { id, class: 'in', ...props });
+  el.value = id in S.drafts ? S.drafts[id] : (props && props.dflt) || '';
+  el.addEventListener('input', () => { S.drafts[id] = el.value; });
+  return el;
+}
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null;
+function reviewsToText(rs) { return (rs || []).map(r => [r.outlet, r.title, r.note || '', r.url].join(' | ')).join('\n'); }
+function textToReviews(t) {
+  return t.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const c = x.split('|').map(y => y.trim()); return { outlet: c[0] || '', title: c[1] || '', note: c[2] || '', url: c[3] || '' }; }).filter(r => safeUrl(r.url) && r.outlet);
+}
+const detailsDraft = (id, def) => dval(id, def);
+
+/* ---------- people ---------- */
+const personId = n => slug(n);
+function allGenres() { const set = new Set(); Object.values(S.movies).forEach(m => ((m.info && m.info.genres) || []).forEach(g => set.add(g))); return [...set].sort(); }
+function directorsOf(m) { return ((m.info && m.info.director) || '').split(',').map(x => x.trim()).filter(Boolean); }
+function openPerson(name) { S.personId = name; render(); window.scrollTo(0, 0); }
+function personBtn(name) { return h('button', { type: 'button', onclick: () => openPerson(name) }, name); }
+function creditsInCatalog(name) {
+  const k = name.toLowerCase(), out = [];
+  for (const [id, m] of Object.entries(S.movies)) {
+    const roles = [];
+    if (directorsOf(m).some(d => d.toLowerCase() === k)) roles.push('Director');
+    if (((m.info && m.info.cast) || []).some(c => c.toLowerCase() === k)) roles.push('Cast');
+    if (roles.length) out.push({ id, m, roles });
+  }
+  return out.sort((a, b) => (a.m.releaseDate || '9').localeCompare(b.m.releaseDate || '9'));
+}
+function linesToCredits(t) { return t.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const c = x.split('|').map(y => y.trim()); return { title: c[0], when: c[1] || '', note: c[2] || '', url: safeUrl(c[3]) || '' }; }).filter(c => c.title); }
+function creditsToLines(a) { return (a || []).map(c => [c.title, c.when || '', c.note || '', c.url || ''].join(' | ')).join('\n'); }
+function creditList(items, empty) {
+  if (!items || !items.length) return h('div', { class: 'empty' }, empty);
+  return h('ul', { class: 'rev' }, items.map(c => h('li', null,
+    h('div', null, h('b', null, c.title), c.when ? h('span', { class: 'hint' }, ' · ' + c.when) : null),
+    c.note ? h('div', { class: 'hint' }, c.note) : null,
+    safeUrl(c.url) ? h('div', null, h('a', { href: c.url, target: '_blank', rel: 'noopener noreferrer' }, 'Source')) : null)));
+}
+function personView() {
+  const name = S.personId, pid = personId(name), p = S.people[pid] || {};
+  const back = h('button', { class: 'btn small', onclick: () => { S.personId = null; render(); window.scrollTo(0, 0); } }, '← Back');
+  const cat = creditsInCatalog(name);
+  const roles = [...new Set(cat.flatMap(c => c.roles).concat(p.role ? [p.role] : []))];
+  const known = (p.known || []).slice().sort((a, b) => String(a.when).localeCompare(String(b.when)));
+  const edit = isAdmin() && S.canWrite ? h('div', { class: 'card stack' }, h('h3', null, 'Edit credits (admin)'),
+    h('label', { class: 'f', for: 'pe-known' }, 'Earlier highlights, one per line: Title | Year | note', area('pe-known', { dflt: creditsToLines(p.known) })),
+    h('label', { class: 'f', for: 'pe-up' }, 'Coming up, one per line: Title | When | note | https://source', area('pe-up', { dflt: creditsToLines(p.upcoming) })),
+    h('div', null, h('button', { class: 'btn primary', onclick: () => act.savePerson(name) }, 'Save credits'))) : null;
+  return h('div', { class: 'stack' },
+    h('div', { class: 'lhead' }, h('div', { class: 'row' }, back)),
+    h('div', { class: 'stack' }, h('h2', { class: 'mv-h' }, name), h('div', { class: 'row', style: 'gap:8px' }, roles.map(r => h('span', { class: 'badge' }, r)))),
+    h('div', { class: 'card stack' }, h('h3', null, 'In this catalog'),
+      cat.length ? h('div', { class: 'tw' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Movie'), h('th', null, 'Role'), h('th', null, 'Status'))),
+        h('tbody', null, cat.map(c => h('tr', null,
+          h('td', null, h('button', { class: 'mlink', type: 'button', onclick: () => { S.personId = null; S.movieId = c.id; render(); window.scrollTo(0, 0); } }, c.m.title), h('div', { class: 'hint' }, prettyDate(c.m.releaseDate))),
+          h('td', null, c.roles.join(', ')), h('td', null, status(c.m)[0] === 'Upcoming' ? 'Coming soon' : status(c.m)[0] === 'In theaters' ? 'Now showing' : 'Released')))))) : h('div', { class: 'empty' }, 'No movies in the catalog list this person.')),
+    h('div', { class: 'card stack' }, h('h3', null, 'Coming up'), creditList(p.upcoming, p.asOf ? 'Nothing announced that I could find.' : 'Not curated yet. Use the filmography link below.')),
+    h('div', { class: 'card stack' }, h('h3', null, 'Earlier highlights'), creditList(known, 'Not curated yet.'),
+      h('p', { class: 'hint' }, 'Highlights only, not a full filmography. ', h('a', { href: 'https://www.themoviedb.org/search?query=' + encodeURIComponent(name), target: '_blank', rel: 'noopener noreferrer' }, 'Search the full filmography on TMDB'), p.asOf ? ' · checked ' + prettyDate(p.asOf) : '')),
+    edit);
+}
+
+function movieView() {
+  const id = S.movieId, m = S.movies[id];
+  const back = h('button', { class: 'btn small', onclick: () => { S.movieId = null; render(); window.scrollTo(0, 0); } }, '← Back');
+  if (!m) return h('div', { class: 'stack' }, back, h('div', { class: 'card empty' }, 'That movie is no longer in the catalog.'));
+  const info = m.info || {}, [st, stc] = status(m), which = metric(), released = isReleased(m);
+  const price = priceOf(id), g = gross(m, which), pts = histSeries(m, which);
+  const fact = (k, v) => v ? [h('dt', null, k), h('dd', null, v)] : null;
+  const stats = h('div', { class: 'stats' },
+    h('div', { class: 'stat' }, h('b', null, price == null ? 'TBD' : money(price)), h('span', null, 'Price (budget)')),
+    h('div', { class: 'stat' }, h('b', null, released && m.grossAsOf ? money(g) : '—'), h('span', null, (which === 'combined' ? 'Worldwide' : which === 'domestic' ? 'Domestic' : 'International') + ' gross' + (m.grossAsOf ? ' · as of ' + prettyDate(m.grossAsOf) : ''))),
+    h('div', { class: 'stat' }, h('b', null, price != null && released && m.grossAsOf ? netEl(g - price, true) : '—'), h('span', null, 'Net at budget price')));
+  const deltas = pts.map((p, i) => ({ ...p, add: i ? p.v - pts[i - 1].v : null }));
+  const trend = pts.length ? h('div', { class: 'stack' },
+    trendChart(pts),
+    pts.length < 2 ? h('p', { class: 'hint' }, 'Only one reading so far. The line fills in as daily totals arrive.') : null,
+    h('div', { class: 'tw' }, h('table', null,
+      h('thead', null, h('tr', null, h('th', null, 'Date'), h('th', { class: 'num' }, 'Total to date'), h('th', { class: 'num' }, 'Added since previous'))),
+      h('tbody', null, deltas.slice().reverse().map(p => h('tr', null, h('td', null, prettyDate(p.d)), h('td', { class: 'num mono' }, money(p.v)), h('td', { class: 'num mono' }, p.add == null ? '—' : (p.add >= 0 ? '+' : MINUS) + money(p.add)))))))) :
+    h('div', { class: 'empty' }, released ? 'No daily readings recorded for this view yet.' : 'The chart starts after opening day.');
+  const revs = (m.reviews || []).filter(r => r && r.outlet);
+  const reviews = revs.length ? h('ul', { class: 'rev' }, revs.map(r => h('li', null,
+    h('div', null, safeUrl(r.url) ? h('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer' }, r.title || r.outlet) : h('b', null, r.title || r.outlet), h('span', { class: 'hint' }, ' · ' + r.outlet)),
+    r.note ? h('div', { class: 'hint' }, r.note) : null))) :
+    h('div', { class: 'empty' }, released ? 'No review links saved yet.' : 'Reviews are added once critics have seen it.');
+  const edit = isAdmin() && S.canWrite ? h('div', { class: 'card stack' }, h('h3', null, 'Edit details (admin)'),
+    h('div', { class: 'tools' },
+      h('label', { class: 'f', for: 'md-run' }, 'Runtime', field('md-run', { class: 'in', value: info.runtime || '', placeholder: '2h 20m' })),
+      h('label', { class: 'f', for: 'md-rate' }, 'Rating', field('md-rate', { class: 'in', value: info.rating || '', placeholder: 'PG-13' })),
+      h('label', { class: 'f', for: 'md-dir' }, 'Director', field('md-dir', { class: 'in', value: info.director || '' }))),
+    h('label', { class: 'f', for: 'md-gen' }, 'Genres (comma separated)', field('md-gen', { class: 'in', value: (info.genres || []).join(', ') })),
+    h('label', { class: 'f', for: 'md-cast' }, 'Cast (comma separated)', area('md-cast', { dflt: (info.cast || []).join(', ') })),
+    h('label', { class: 'f', for: 'md-syn' }, 'About', area('md-syn', { dflt: info.synopsis || '' })),
+    h('label', { class: 'f', for: 'md-rev' }, 'Reviews, one per line: Outlet | Headline | Your one-line note | https://link', area('md-rev', { dflt: reviewsToText(m.reviews) })),
+    h('div', null, h('button', { class: 'btn primary', onclick: () => act.saveDetails(id) }, 'Save details'))) : null;
+  return h('div', { class: 'stack' },
+    h('div', { class: 'lhead' }, h('div', { class: 'row' }, back), S.leagueId && L() ? h('span', { class: 'hint' }, L().name) : null, metricToggle()),
+    h('div', { class: 'stack' }, h('h2', { class: 'mv-h' }, m.title),
+      h('div', { class: 'row', style: 'gap:8px' }, h('span', { class: 'badge ' + stc }, st === 'Upcoming' ? 'Coming soon' : st === 'In theaters' ? 'Now showing' : st), h('span', { class: 'hint' }, 'Opens ' + prettyDate(m.releaseDate)))),
+    stats,
+    h('div', { class: 'card stack' }, h('h3', null, 'About'),
+      info.synopsis ? h('p', { style: 'margin:0' }, info.synopsis) : null,
+      h('dl', { class: 'facts' }, fact('Settles', m.releaseDate ? prettyDate(settleDate(m)) + ' (90 days after opening)' : null), fact('Director', directorsOf(m).length ? h('span', null, directorsOf(m).map((d, i) => [i ? ', ' : '', h('button', { class: 'mlink', type: 'button', onclick: () => openPerson(d) }, d)])) : null), fact('Runtime', info.runtime), fact('Rating', info.rating), fact('Genres', (info.genres || []).join(', '))),
+      (info.cast || []).length ? h('div', null, h('div', { class: 'hint', style: 'margin-bottom:6px' }, 'Cast'), h('ul', { class: 'chips' }, info.cast.map(c => h('li', null, personBtn(c))))) : (info.synopsis || info.director ? null : h('div', { class: 'empty' }, 'No details saved yet.'))),
+    h('div', { class: 'card stack' }, h('h3', null, 'Gross day by day (' + { domestic: 'domestic', international: 'international', combined: 'combined' }[which] + ')'), trend),
+    h('div', { class: 'card stack' }, h('h3', null, 'Reviews'), reviews, h('p', { class: 'hint' }, 'Links open the outlet’s own site. Notes are summaries, not quotes.')),
+    edit);
+}
+
+function leagueView() {
+  const l = L();
+  if (!l) return h('div', { class: 'card empty' }, S.loaded.leagues ? 'That league no longer exists.' : 'Loading league…');
+  const back = h('button', { class: 'btn small', onclick: closeLeague }, '← All leagues');
+  if (!canSee(l)) return h('div', { class: 'stack' }, back, h('div', { class: 'card empty' }, 'This league is private. Ask its commissioner for an invitation.'));
+  const rows = standings(), me = myMember();
+  const tabs = [['standings', 'Standings'], ['market', 'Box Office'], ['roster', 'My Tickets'], ['funding', 'Funding'], ['rules', 'Rules']].concat(canManage(l) ? [['manage', 'Manage league']] : []);
+  if (!tabs.some(t => t[0] === S.tab)) S.tab = 'standings';
+  const body = S.tab === 'standings' ? standingsTab(rows) : S.tab === 'market' ? marketTab() : S.tab === 'roster' ? rosterTab(rows) : S.tab === 'funding' ? fundingTab(rows) : S.tab === 'manage' ? leagueTab() : rulesTab();
+  return h('div', { class: 'stack' },
+    h('div', { class: 'lhead' }, h('div', { class: 'row' }, back, h('h2', null, l.name), visBadge(l)), metricToggle()),
+    h('p', { class: 'hint', style: 'margin:0' }, leagueSpan(l)),
+    me ? summaryStrip(rows) : joinCard(),
+    h('nav', { class: 'tabs', 'aria-label': 'League sections' }, tabs.map(([k, t]) =>
+      h('button', { 'aria-current': S.tab === k ? 'page' : null, onclick: () => { S.tab = k; render(); } }, t))),
+    body);
+}
+
+document.addEventListener('click', e => { if (S.menuOpen && !e.target.closest('.acct')) { S.menuOpen = false; render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.menuOpen) { S.menuOpen = false; render(); const b = document.getElementById('acct-btn'); if (b) b.focus(); } });
+function render() {
+  if (render.raf) return;
+  render.raf = requestAnimationFrame(() => { render.raf = 0; draw(); });
+}
+function demoBar() {
+  const cur = S.canEdit ? 'admin' : (S.profile ? S.profile.role : 'new');
+  const sel = h('select', { id: 'dm-role', 'aria-label': 'Preview as' }, [['admin', 'Admin'], ['commissioner', 'Commissioner'], ['member', 'Member'], ['new', 'New person (no account type yet)']].map(([v, t]) => h('option', { value: v }, t)));
+  sel.value = cur; sel.addEventListener('change', () => setDemoRole(sel.value));
+  return h('div', { class: 'banner', style: 'margin-bottom:16px' }, h('div', { class: 'row between' },
+    h('span', null, 'Shared storage is not available in this view, so this is a one-person demo with sample players. Publish and share the page to play with others.'),
+    h('label', { class: 'row', for: 'dm-role' }, h('span', { class: 'hint' }, 'Preview as'), sel)));
+}
+function testPlayers() {
+  const me = S.real ? S.real.uid : S.uid, seen = new Map();
+  S.members.forEach(m => { if (m.uid !== me) seen.set(m.uid, { uid: m.uid, name: m.team, hint: nameOf(m.uid) && nameOf(m.uid) !== m.team ? nameOf(m.uid) : '' }); });
+  S.allProfiles.forEach(p => { if (p.id !== me && !seen.has(p.id)) seen.set(p.id, { uid: p.id, name: nameOf(p.id) || (p.testPlayer ? 'Test player' : 'Player'), hint: p.testPlayer ? 'test' : '' }); });
+  return [...seen.values()].filter(x => x.uid !== S.uid).slice(0, 25);
+}
+function draw() {
+  const ae = document.activeElement, fid = ae && ae.id, ss = ae && ae.selectionStart, se = ae && ae.selectionEnd, y = window.scrollY;
+  const who = $('#who'); who.replaceChildren();
+  if (S.uid && role()) {
+    const nm = S.name || 'Account', go = v => { S.menuOpen = false; closeLeague(true); S.view = v; render(); };
+    const goHome = () => {
+      S.menuOpen = false; closeLeague(true); S.view = 'home';
+      const mine = S.leagues.filter(l => S.myMems.has(l.id) || isComm(l, S.uid));
+      if (mine.length === 1) openLeague(mine[0].id); else render();
+    };
+    who.append(h('button', { class: 'home-link', onclick: goHome }, h('span', { 'aria-hidden': 'true' }, '⌂'), h('span', { class: 'home-tx' }, 'Home')));
+    who.append(h('div', { class: 'acct' },
+      h('button', { class: 'acct-btn', id: 'acct-btn', 'aria-haspopup': 'menu', 'aria-expanded': String(!!S.menuOpen), onclick: e => { e.stopPropagation(); S.menuOpen = !S.menuOpen; render(); } },
+        avatar(S.uid, 26, nm), h('span', { class: 'acct-nm' }, nm), h('span', { 'aria-hidden': 'true' }, S.menuOpen ? '▴' : '▾')),
+      S.menuOpen ? h('div', { class: 'acct-menu', role: 'menu' },
+        h('div', { class: 'acct-hd', style: 'flex-direction:row;align-items:center;gap:12px' }, avatar(S.uid, 40, nm), h('div', { style: 'display:flex;flex-direction:column;gap:2px;min-width:0' }, h('b', null, nm), h('span', null, isAdmin() ? 'Site admin' : ROLE_LABEL[role()]))),
+        S.acct && !S.real ? h('button', { role: 'menuitem', onclick: () => go('account') }, 'Account settings') : null,
+        h('button', { role: 'menuitem', onclick: () => go('home') }, 'Leagues'),
+        isAdmin() ? h('button', { role: 'menuitem', onclick: () => go('admin') }, 'Site admin') : null,
+        S.real ? h('button', { role: 'menuitem', onclick: act.actBack }, '← Back to ' + (S.real.name || 'my account')) : null,
+        (S.real || S.canEdit) ? h('div', { class: 'acct-sec' }, 'Test as another player') : null,
+        (S.real || S.canEdit) ? testPlayers().map(x => h('button', { role: 'menuitem', onclick: () => act.actAs(x.uid, x.name) }, x.name + (x.hint ? ' · ' + x.hint : ''))) : null,
+        h('button', { role: 'menuitem', onclick: act.logout }, 'Log out')) : null));
+  }
+  $('#app').classList.toggle('auth', !!S.authReady && !S.uid);
+  let view;
+  if (!S.authReady) view = h('div', { class: 'empty' }, 'Loading…');
+  else if (!S.uid) view = authView();
+  else if (!S.loaded.leagues || !S.loaded.movies || !S.loaded.profile) view = h('div', { class: 'empty' }, S.slow ? 'Still connecting to shared data. This can take a moment on a slow network.' : 'Loading leagues…');
+  else if (S.uid && !role()) view = onboardingView();
+  else if (S.view === 'account' && S.acct && !S.leagueId && !S.movieId && !S.personId) view = accountView();
+  else if (S.personId) view = personView();
+  else if (S.movieId) view = movieView();
+  else if (S.leagueId) view = leagueView();
+  else if (S.view === 'admin' && isAdmin()) view = adminView();
+  else view = homeView();
+  const actBanner = S.real ? h('div', { class: 'banner', style: 'margin-bottom:16px' }, h('div', { class: 'row between' }, h('span', null, 'Viewing as ' + S.name + ' (test). Everything you do counts as them.'), h('button', { class: 'btn small', onclick: act.actBack }, 'Back to ' + (S.real.name || 'my account')))) : document.createDocumentFragment();
+  $('#app').replaceChildren(S.demo ? demoBar() : document.createDocumentFragment(), actBanner, view);
+  if (fid) { const n = document.getElementById(fid); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(ss, se); } catch (e) { } } }
+  window.scrollTo(0, y);
+}
+
+/* ---------- navigation and data wiring ---------- */
+function openLeague(id, tab) {
+  S.leagueId = id; S.view = 'home'; S.tab = tab || 'standings'; S.metric = null; S.confirmDel = null; S.hits = [];
+  try { localStorage.setItem('bod-league', id); } catch (e) { }
+  subLeague(id); render(); window.scrollTo(0, 0);
+}
+function closeLeague(quiet) {
+  S.movieId = null; S.personId = null;
+  S.leagueUnsubs.forEach(u => u()); S.leagueUnsubs = []; S.leagueId = null; S.members = []; S.picks = []; S.prices = {}; S.leagueInvites = []; S.confirmDel = null;
+  try { localStorage.removeItem('bod-league'); } catch (e) { }
+  if (!quiet) render();
+}
+function subLeague(id) {
+  S.leagueUnsubs.forEach(u => u()); S.members = []; S.picks = []; S.closed = []; S.exits = new Set(); S.loans = []; S.prices = {}; S.leagueInvites = [];
+  const base = 'leagues/' + id, err = e => toast(errText(e), true);
+  S.leagueUnsubs = [
+    S.db.collection(base + '/members').onSnapshot(sn => {
+      S.members = sn.docs.map(d => ({ ...d.data(), uid: d.id }));
+      resolveNames(S.members.map(m => m.uid));
+      if (S.uid && S.members.some(m => m.uid === S.uid) && !S.myMems.has(id) && !subLeague.healing) { subLeague.healing = true; S.db.doc('memberships/' + memKey(S.uid, id)).set({ uid: S.uid, leagueId: id }).catch(() => { }).finally(() => { subLeague.healing = false; }); }
+      render();
+    }, err),
+    S.db.collection(base + '/picks').onSnapshot(sn => { S.picks = sn.docs.map(d => ({ ...d.data() })); render(); }, err),
+    S.db.collection(base + '/closed').onSnapshot(sn => { S.closed = sn.docs.map(d => ({ ...d.data(), id: d.id })); render(); }, err),
+    S.db.collection(base + '/exits').onSnapshot(sn => { S.exits = new Set(sn.docs.map(d => d.id)); render(); }, err),
+    S.db.collection(base + '/loans').onSnapshot(sn => { S.loans = sn.docs.map(d => ({ ...d.data(), id: d.id })); render(); }, err),
+    S.db.collection(base + '/prices').onSnapshot(sn => { S.prices = {}; sn.docs.forEach(d => { S.prices[d.id] = d.data(); }); render(); }, err),
+    S.db.collection('invites').where('leagueId', '==', id).onSnapshot(sn => { S.leagueInvites = sn.docs.map(d => ({ ...d.data(), id: d.id })); resolveNames(S.leagueInvites.map(i => i.uid)); render(); }, () => { })
+  ];
+}
+
+/* ---------- local demo store (same API surface as the shared db) ---------- */
+function makeDemoDb() {
+  const store = new Map(), subs = new Set(); let n = 0;
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const snap = p => { const d = store.get(p); return { id: p.split('/').pop(), exists: d !== undefined, data: () => d === undefined ? undefined : clone(d), metadata: {} }; };
+  const kids = c => [...store.keys()].filter(k => k.startsWith(c + '/') && !k.slice(c.length + 1).includes('/')).sort();
+  const fire = () => subs.forEach(f => f());
+  const doc = p => ({
+    id: p.split('/').pop(), path: p,
+    get: async () => snap(p),
+    set: async d => { store.set(p, clone(d)); fire(); },
+    update: async d => { if (!store.has(p)) throw { code: 'invalid_argument' }; store.set(p, { ...store.get(p), ...clone(d) }); fire(); },
+    delete: async () => { store.delete(p); fire(); },
+    acquire: async () => ({ acquired: true }),
+    onSnapshot: next => { const f = () => next(snap(p)); subs.add(f); Promise.resolve().then(f); return () => subs.delete(f); },
+    collection: c => col(p + '/' + c)
+  });
+  const col = (p, filters = []) => {
+    const docsNow = () => kids(p).map(snap).filter(s => filters.every(([f, v]) => s.data()[f] === v));
+    return {
+      path: p, doc: id => doc(p + '/' + (id || 'd' + (++n) + Math.random().toString(36).slice(2, 6))),
+      where: (f, op, v) => col(p, [...filters, [f, v]]),
+      add: async d => { const r = col(p).doc(); await r.set(d); return r; },
+      get: async () => { const docs = docsNow(); return { docs, size: docs.length, empty: !docs.length }; },
+      onSnapshot: next => { const f = () => { const docs = docsNow(); next({ docs, size: docs.length, empty: !docs.length }); }; subs.add(f); Promise.resolve().then(f); return () => subs.delete(f); }
+    };
+  };
+  return { doc, collection: col };
+}
+const DEMO_PEOPLE = [{ id: 'p1', name: 'Alex Rivera' }, { id: 'p2', name: 'Sam Okafor' }, { id: 'p3', name: 'Jordan Lee' }];
+const DEMO_MOVIES = [
+  ['The Hunger Games: Sunrise on the Reaping', '2026-11-20', 150e6, 0, 0, null],
+  ['Hexed', '2026-11-25', 200e6, 32e6, 25e6, '2026-11-29'],
+  ['Focker-in-Law', '2026-11-25', 90e6, 39.5e6, 0.2e6, '2026-11-29'],
+  ['Violent Night 2', '2026-12-04', null, 0, 0, null],
+  ['Avengers: Doomsday', '2026-12-18', 400e6, 0, 0, null],
+  ['Dune: Part Three', '2026-12-18', 200e6, 0, 0, null],
+  ['Old Film', addDays(todayStr(), -120), 100e6, 60e6, 30e6, addDays(todayStr(), -30)],
+  ['Old Film B', addDays(todayStr(), -40), 20e6, 20e6, 10e6, addDays(todayStr(), -2)]
+];
+async function seedDemo(db) {
+  for (const [t, d, b, dom, intl, asOf] of DEMO_MOVIES) await db.doc('movies/' + slug(t, d)).set({ title: t, releaseDate: d, budget: b, domestic: dom, international: intl, grossAsOf: asOf });
+  await db.doc('movies/' + slug('Hexed', '2026-11-25')).update({ info: { runtime: '1h 43m', rating: 'PG', director: 'Jason Hand, Fawn Veerasunthorn', genres: ['Animation', 'Fantasy'], cast: ['Hailee Steinfeld', 'Rashida Jones', 'Jodie Foster', 'Walton Goggins'], synopsis: 'Demo text.' }, reviews: [{ outlet: 'Roger Ebert', title: 'Hexed review', note: 'Sample note.', url: 'https://www.rogerebert.com/' }], history: [{ d: '2026-11-27', dom: 20e6, intl: 15e6 }, { d: '2026-11-29', dom: 32e6, intl: 25e6 }, { d: '2026-12-02', dom: 34196772, intl: 25e6 }] });
+  await db.doc('people/hailee-steinfeld').set({ name: 'Hailee Steinfeld', known: [{ title: 'True Grit', when: '2010', note: '', url: '' }], upcoming: [{ title: 'Winter Games', when: '2027', note: 'Demo', url: 'https://example.com/' }], asOf: '2026-12-03' });
+  const lid = 'demo-league', hx = slug('Hexed', '2026-11-25'), fk = slug('Focker-in-Law', '2026-11-25'), hg = slug('The Hunger Games: Sunrise on the Reaping', '2026-11-20');
+  await db.doc('leagues/' + lid).set({ name: 'Demo League', ownerId: 'me', startingBudget: 500e6, defaultMetric: 'combined', visibility: 'public', maxMembers: 0, exclusive: true, allowReleased: true, countUnreleased: false, createdAt: 1 });
+  await db.doc('leagues/secret-league').set({ name: 'Private Screening Room', ownerId: 'rival1', startingBudget: 300e6, defaultMetric: 'combined', visibility: 'private', maxMembers: 6, exclusive: true, allowReleased: true, countUnreleased: false, createdAt: 2 });
+  for (const [u, t] of [['me', 'You'], ['rival1', 'Sample: Reel Deal'], ['rival2', 'Sample: Third Act']]) {
+    await db.doc(`leagues/${lid}/members/${u}`).set({ team: t, joinedAt: 1 });
+    await db.doc(`memberships/${u}~${lid}`).set({ uid: u, leagueId: lid });
+  }
+  await db.doc('profiles/rival1').set({ role: 'commissioner', joinedAt: 1 });
+  await db.doc('profiles/rival2').set({ role: 'member', joinedAt: 1 });
+  await db.doc('memberships/rival1~secret-league').set({ uid: 'rival1', leagueId: 'secret-league' });
+  await db.doc('leagues/secret-league/members/rival1').set({ team: 'Sample: Screening Room', joinedAt: 1 });
+  await db.doc(`leagues/${lid}/picks/${hx}`).set({ movieId: hx, uid: 'rival1', price: 200e6, at: 1 });
+  await db.doc(`leagues/${lid}/picks/${fk}`).set({ movieId: fk, uid: 'rival1', price: 90e6, at: 2 });
+  await db.doc(`leagues/${lid}/picks/${hg}`).set({ movieId: hg, uid: 'rival2', price: 150e6, at: 3 });
+}
+async function setDemoRole(r) {
+  S.canEdit = r === 'admin';
+  if (r === 'commissioner' || r === 'member') await S.db.doc('profiles/me').set({ role: r, joinedAt: 1 });
+  else await S.db.doc('profiles/me').delete();
+  closeLeague(true); S.view = 'home'; render();
+}
+
+/* ---------- boot ---------- */
+function listenMe() {
+  (S.meUnsubs || []).forEach(u => { try { u(); } catch (e) { } }); S.meUnsubs = []; S.acctDoc = null;
+  const db = S.db, err = S.err;
+  if (!S.uid) { S.loaded.profile = true; return; }
+  S.meUnsubs = [
+    ...(S.acct && !S.real ? [db.doc('accounts/' + S.acct).onSnapshot(sn => { S.acctDoc = sn.exists ? sn.data() : null; render(); }, () => { })] : []),
+    db.doc('profiles/' + S.uid).onSnapshot(sn => { S.profile = sn.exists ? sn.data() : null; S.loaded.profile = true; render(); }, err),
+    db.collection('memberships').where('uid', '==', S.uid).onSnapshot(sn => { S.myMems = new Set(sn.docs.map(d => d.data().leagueId)); render(); }, err),
+    db.collection('invites').where('uid', '==', S.uid).onSnapshot(sn => { S.myInvites = sn.docs.map(d => ({ ...d.data(), id: d.id })); resolveNames(S.myInvites.map(i => i.by)); render(); }, err)
+  ];
+}
+(async function boot() {
+  draw();
+  const slowTimer = setTimeout(() => { S.slow = true; render(); }, 10000);
+  const real = typeof claude !== 'undefined' && claude && typeof claude.use === 'function';
+  let db = null, user = null;
+  try { if (real) { db = await claude.use('db'); user = await claude.use('user'); } } catch (e) { }
+  if (!db) {
+    S.demo = true; db = makeDemoDb(); S.uid = 'me'; S.name = 'You'; S.canEdit = true; S.claude = { id: 'me', name: 'You', canEdit: true };
+    S.names = { rival1: 'Riley Park', rival2: 'Taylor Brooks', me: 'You' };
+    await seedDemo(db);
+  } else if (user) {
+    S.user = user;
+    try { S.claude.id = await user.id(); } catch (e) { }
+    try { const me = await user.me(); S.claude.name = (me && me.name) || ''; } catch (e) { }
+    try { S.claude.canEdit = !!(await user.canEdit()); } catch (e) { }
+    try { const w = await user.can('data.write'); S.canWrite = w !== false; } catch (e) { }
+  }
+  S.db = db;
+  const err = e => toast(errText(e), true);
+  S.err = err;
+  if (S.demo && !/auth/.test(location.hash)) { listenMe(); } else { S.loaded.profile = true; }
+  if (!S.demo || /auth/.test(location.hash)) { if (S.demo) { S.uid = null; S.name = ''; S.canEdit = false; } await restoreSession(); }
+  S.authReady = true;
+  if (S.claude.id) db.collection('accounts').where('uid', '==', S.claude.id).onSnapshot(sn => { S.claudeLinked = sn.docs.length > 0; render(); }, () => { });
+  db.collection('profiles').onSnapshot(sn => { S.allProfiles = sn.docs.map(d => ({ ...d.data(), id: d.id })); resolveNames(S.allProfiles.map(p => p.id)); render(); }, () => { });
+  db.collection('leagues').onSnapshot(sn => {
+    S.leagues = sn.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    resolveNames(S.leagues.map(l => l.ownerId));
+    if (!S.loaded.leagues) {
+      S.loaded.leagues = true;
+      let saved = null; try { saved = localStorage.getItem('bod-league'); } catch (e) { }
+      const target = S.demo ? 'demo-league' : saved;
+      if (target && S.leagues.some(l => l.id === target)) { S.leagueId = target; subLeague(target); }
+    }
+    render();
+  }, err);
+  db.collection('movies').onSnapshot(sn => {
+    S.movies = {}; sn.docs.forEach(d => { S.movies[d.id] = d.data(); }); S.loaded.movies = true; clearTimeout(slowTimer); render();
+  }, err);
+  db.collection('people').onSnapshot(sn => { S.people = {}; sn.docs.forEach(d => { S.people[d.id] = d.data(); }); render(); }, () => { });
+})();
+</script>
+</body>
+</html>
