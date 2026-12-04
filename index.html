@@ -520,6 +520,7 @@ function authView() {
           S.auth.err ? h('p', { class: 'hint', role: 'alert', style: 'color:var(--loss);margin:0' }, S.auth.err) : null,
           h('button', { class: 'btn primary', onclick: signup ? act.signup : act.login }, signup ? 'Create account' : 'Log in'))),
       h('div', { class: 'booth-counter' }, h('span', { class: 'slot', 'aria-hidden': 'true' }), h('span', null, 'Admit one · Please have your ticket ready'))),
+    S.demo ? h('p', { class: 'hint', style: 'margin:14px 6px 0;text-align:center' }, 'Demo logins: demo / demo (admin) or player / player (member). Or sign up for your own; it lasts until you reload.') : null,
     h('p', { class: 'hint', style: 'margin:14px 6px 0;text-align:center' }, 'Passwords are scrambled before they are saved, but this page has no private server, so use a password you do not use anywhere else.'));
 }
 
@@ -1544,7 +1545,7 @@ function draw() {
   else if (S.view === 'admin' && isAdmin()) view = adminView();
   else view = homeView();
   const actBanner = S.real ? h('div', { class: 'banner', style: 'margin-bottom:16px' }, h('div', { class: 'row between' }, h('span', null, 'Viewing as ' + S.name + ' (test). Everything you do counts as them.'), h('button', { class: 'btn small', onclick: act.actBack }, 'Back to ' + (S.real.name || 'my account')))) : document.createDocumentFragment();
-  $('#app').replaceChildren(S.demo ? demoBar() : document.createDocumentFragment(), actBanner, view);
+  $('#app').replaceChildren(S.demo && S.uid ? demoBar() : document.createDocumentFragment(), actBanner, view);
   if (fid) { const n = document.getElementById(fid); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(ss, se); } catch (e) { } } }
   window.scrollTo(0, y);
 }
@@ -1621,6 +1622,10 @@ const DEMO_MOVIES = [
   ['Old Film B', addDays(todayStr(), -40), 20e6, 20e6, 10e6, addDays(todayStr(), -2)]
 ];
 async function seedDemo(db) {
+  await db.doc('accounts/demo').set({ name: 'Demo Admin', uid: 'me', salt: '7fe06a300a41365a39d8712495ae6a85', hash: 'bcba3886a3c3adc9a5f1b7f14a0fdb1496c29057b04d41491f613860036b0f61', createdAt: 1 });
+  await db.doc('accounts/player').set({ name: 'Demo Player', uid: 'kyle-test', salt: '29819c4f009ae59131d98f0b9c915441', hash: 'fedb2684a007a33f2cb9529fbe37598ad5d709ef254196edbcaa97a854174660', createdAt: 1 });
+  await db.doc('profiles/kyle-test').set({ role: 'member', name: 'Demo Player', joinedAt: 1 });
+  await db.doc('profiles/me').set({ role: 'commissioner', name: 'Demo Admin', joinedAt: 1 });
   for (const [t, d, b, dom, intl, asOf] of DEMO_MOVIES) await db.doc('movies/' + slug(t, d)).set({ title: t, releaseDate: d, budget: b, domestic: dom, international: intl, grossAsOf: asOf });
   await db.doc('movies/' + slug('Hexed', '2026-11-25')).update({ info: { runtime: '1h 43m', rating: 'PG', director: 'Jason Hand, Fawn Veerasunthorn', genres: ['Animation', 'Fantasy'], cast: ['Hailee Steinfeld', 'Rashida Jones', 'Jodie Foster', 'Walton Goggins'], synopsis: 'Demo text.' }, reviews: [{ outlet: 'Roger Ebert', title: 'Hexed review', note: 'Sample note.', url: 'https://www.rogerebert.com/' }], history: [{ d: '2026-11-27', dom: 20e6, intl: 15e6 }, { d: '2026-11-29', dom: 32e6, intl: 25e6 }, { d: '2026-12-02', dom: 34196772, intl: 25e6 }] });
   await db.doc('people/hailee-steinfeld').set({ name: 'Hailee Steinfeld', known: [{ title: 'True Grit', when: '2010', note: '', url: '' }], upcoming: [{ title: 'Winter Games', when: '2027', note: 'Demo', url: 'https://example.com/' }], asOf: '2026-12-03' });
@@ -1665,7 +1670,8 @@ function listenMe() {
   let db = null, user = null;
   try { if (real) { db = await claude.use('db'); user = await claude.use('user'); } } catch (e) { }
   if (!db) {
-    S.demo = true; db = makeDemoDb(); S.uid = 'me'; S.name = 'You'; S.canEdit = true; S.claude = { id: 'me', name: 'You', canEdit: true };
+    S.demo = true; db = makeDemoDb(); S.claude = { id: 'me', name: 'You', canEdit: true };
+    if (/quick/.test(location.hash)) { S.uid = 'me'; S.name = 'You'; S.canEdit = true; }
     S.names = { rival1: 'Riley Park', rival2: 'Taylor Brooks', me: 'You' };
     await seedDemo(db);
   } else if (user) {
@@ -1678,8 +1684,7 @@ function listenMe() {
   S.db = db;
   const err = e => toast(errText(e), true);
   S.err = err;
-  if (S.demo && !/auth/.test(location.hash)) { listenMe(); } else { S.loaded.profile = true; }
-  if (!S.demo || /auth/.test(location.hash)) { if (S.demo) { S.uid = null; S.name = ''; S.canEdit = false; } await restoreSession(); }
+  if (S.uid) listenMe(); else { S.loaded.profile = true; await restoreSession(); }
   S.authReady = true;
   if (S.claude.id) db.collection('accounts').where('uid', '==', S.claude.id).onSnapshot(sn => { S.claudeLinked = sn.docs.length > 0; render(); }, () => { });
   db.collection('profiles').onSnapshot(sn => { S.allProfiles = sn.docs.map(d => ({ ...d.data(), id: d.id })); resolveNames(S.allProfiles.map(p => p.id)); render(); }, () => { });
